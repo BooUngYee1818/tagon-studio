@@ -108,6 +108,11 @@ main .typewriter textarea{color:#29251d;background:var(--paper)}
 .studio-wordmark canvas{display:block;width:min(167px,45vw);height:auto;image-rendering:pixelated}
 .donation-help,.donation-coffee{max-width:29ch;margin:8px 0 0;line-height:1.55}
 .donation-help{color:var(--muted);font-size:.85rem}.donation-coffee{font-weight:700}
+#editProfile{display:grid;place-items:center;width:42px;height:42px;padding:0;border:2px solid #669df6;border-radius:50%;background:var(--accent);color:#172744;font-weight:800;font-size:18px}
+.studio-heading-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.studio-heading-row .studio-wordmark{min-width:0;margin:0}
+.studio-heading-row .studio-wordmark canvas{flex:0 1 auto;min-width:0;object-fit:contain}
+.studio-heading-row #editProfile{flex:0 0 42px}
 </style>
 <dialog class="entry-login" id="loginGate" aria-labelledby="loginGateTitle">
   <div class="brand">타건실 · BOOUNGYEE</div>
@@ -136,7 +141,7 @@ main .typewriter textarea{color:#29251d;background:var(--paper)}
   </div>
 </dialog>
 <main>
-<header><h1 class="studio-wordmark"><span class="studio-enter" aria-hidden="true">ENTER <small>엔터</small></span><canvas id="shopLogo" width="167" height="94" role="img" aria-label="타건샵 · BooUngYee">타건샵 · BooUngYee</canvas></h1><p class="intro">키를 점검하고, 문장을 치고, 타건음을 들어봐.</p></header>
+<header><div class="studio-heading-row"><h1 class="studio-wordmark"><span class="studio-enter" aria-hidden="true">ENTER <small>엔터</small></span><canvas id="shopLogo" width="167" height="94" role="img" aria-label="타건샵 · BooUngYee">타건샵 · BooUngYee</canvas></h1><button id="editProfile" type="button" aria-haspopup="dialog" aria-label="닉네임 편집" title="닉네임 편집">☺</button></div><p class="intro">키를 점검하고, 문장을 치고, 타건음을 들어봐.</p></header>
 <nav aria-label="모드 선택">
 <button data-mode="keys">키보드 검사</button><button data-mode="practice">타자 연습</button><button data-mode="game">타자 게임</button><button data-mode="writer">타자기</button>
 <button data-mode="news">부엉이 속보</button><button data-mode="community">커뮤니티</button>
@@ -145,17 +150,22 @@ main .typewriter textarea{color:#29251d;background:var(--paper)}
   <button id="sound" type="button" aria-pressed="false">키보드 소리 꺼짐</button>
   <button id="openPrivacy" aria-haspopup="dialog">개인정보 처리방침</button>
   <button id="siteGoogleLogin">Google 로그인</button>
-  <button id="editProfile" type="button" aria-haspopup="dialog">프로필 편집</button>
   <button id="themeToggle" type="button" aria-pressed="false">다크 모드</button>
 </div>
 <dialog id="profileDialog" class="privacy-dialog" aria-labelledby="profileHeading">
-  <h2 id="profileHeading">프로필 편집</h2>
+  <h2 id="profileHeading">닉네임 정하기</h2>
+  <div id="profileCard" hidden>
+    <div class="article-author"><span id="profileCardAvatar" class="article-avatar" aria-hidden="true"></span><strong id="profileCardName"></strong></div>
+    <div class="controls"><button id="profilePosts" type="button">내가 쓴 글</button><button id="profileLogout" type="button">로그아웃</button></div>
+    <div id="profilePostList" aria-live="polite"></div>
+  </div>
   <form id="profileForm">
-    <label>닉네임 <input id="profileNickname" maxlength="24" required></label>
-    <small>이 브라우저에 저장돼. 새 기사에서 작성자 닉네임으로 사용해.</small>
-    <div class="controls"><button class="primary">저장</button><button id="closeProfile" type="button">닫기</button></div>
+    <label>닉네임 <input id="profileNickname" required></label>
+    <small>닉네임은 1~9자로 한 번만 정할 수 있어. 이미 사용 중인 닉네임은 선택할 수 없어.</small>
+    <div class="controls"><button class="primary">저장</button></div>
     <output id="profileStatus" aria-live="polite"></output>
   </form>
+  <div class="controls"><button id="closeProfile" type="button">닫기</button></div>
 </dialog>
 <div class="controls" id="musicControls" hidden><button id="toggleMusic" aria-pressed="false">배경음악 켜기</button></div>
 <section class="panel" id="news" hidden>
@@ -189,7 +199,7 @@ main .typewriter textarea{color:#29251d;background:var(--paper)}
   <output id="newsStatus" aria-live="polite"></output>
     <form id="newsForm">
       <label>글 종류 <select id="newsPostType"><option value="article">기사</option><option value="suggestion">기능 제안</option></select></label>
-      <label>닉네임 <input id="postNickname" placeholder="기사에 표시할 닉네임" maxlength="24" required></label>
+      <label>닉네임 <input id="postNickname" placeholder="원형 프로필에서 먼저 설정해줘" readonly></label>
       <div class="controls">
         <label>주제 <select id="newsKeyword"><option value="">자유 주제</option></select></label>
         <button type="button" id="randomNewsKeyword">랜덤 키워드</button>
@@ -1123,7 +1133,7 @@ $('randomNewsKeyword').onclick = ()=>{
 function openNewsEditor(type) {
   setMode('news');
   $('newsEditor').open = true;
-  if (!$('postNickname').value.trim()) $('postNickname').value = load('keystudio-profile-nickname','');
+  $('postNickname').value = profileName;
   if (type === 'suggestion') {
     $('newsPostType').value = 'suggestion';
     updatePostType();
@@ -1133,25 +1143,99 @@ function openNewsEditor(type) {
 $('writeNews').onclick = $('communityWrite').onclick = openNewsEditor;
 $('communitySuggest').onclick = ()=>openNewsEditor('suggestion');
 const profileDialog = $('profileDialog');
-$('editProfile').onclick = ()=>{
-  $('profileNickname').value = load('keystudio-profile-nickname','');
+function renderProfileAvatar(nickname) {
+  $('editProfile').textContent = Array.from(nickname.trim())[0]?.toUpperCase() || '☺';
+}
+let pendingNickname = '';
+const profileSave = $('profileForm').querySelector('button.primary');
+function resetProfileConfirmation() {
+  pendingNickname = '';
+  profileSave.textContent = '저장';
   $('profileStatus').textContent = '';
-  profileDialog.showModal();
+}
+$('profileNickname').addEventListener('input',resetProfileConfirmation);
+let profileName = '', profileBusy = false, accountProfile = null;
+function showProfileName(name) {
+  profileName = name;
+  $('postNickname').value = name;
+  renderProfileAvatar(name);
+}
+if (!usesAccountNickname()) showProfileName(load('keystudio-once-nickname',''));
+function usesAccountNickname() { return ['http:','https:'].includes(location.protocol); }
+$('editProfile').onclick = ()=>{
+  $('profileHeading').textContent = profileName ? '내 프로필' : '닉네임 정하기';
+  $('profileForm').hidden = Boolean(profileName);
+  $('profileCard').hidden = !profileName;
+  $('profileCardName').textContent = profileName;
+  $('profileCardAvatar').textContent = $('editProfile').textContent;
+  $('profileLogout').hidden = !accountProfile;
+  $('profilePostList').replaceChildren();
+  $('profileNickname').value = profileName;
+  resetProfileConfirmation();
+  if (!profileDialog.open) profileDialog.showModal();
 };
 $('closeProfile').onclick = ()=>profileDialog.close();
-$('profileForm').onsubmit = event=>{
+$('profileLogout').onclick = ()=>{ profileDialog.close(); $('newsLogout').click(); };
+$('profilePosts').onclick = async ()=>{
+  const list = $('profilePostList'), account = accountProfile;
+  if (!account) { list.textContent = '테스트판에서는 게시 기록을 불러올 수 없어.'; return; }
+  $('profilePosts').disabled = true;
+  list.textContent = '글을 불러오는 중이야.';
+  try {
+    const snapshot = await account.posts();
+    if (account !== accountProfile || !profileDialog.open) return;
+    list.replaceChildren();
+    if (snapshot.empty) list.textContent = '아직 작성한 기사나 기능 제안이 없어.';
+    for (const doc of snapshot.docs) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = doc.data().title;
+      button.onclick = ()=>{ profileDialog.close(); account.read(doc); };
+      const row = document.createElement('p');
+      row.append(button); list.append(row);
+    }
+  } catch { list.textContent = '내 글을 불러오지 못했어. 잠시 후 다시 시도해줘.'; }
+  finally { $('profilePosts').disabled = false; }
+};
+$('profileForm').onsubmit = async event=>{
   event.preventDefault();
+  if (profileName || profileBusy) return;
+  if (!usesAccountNickname()) {
+    const existing = load('keystudio-once-nickname','');
+    if (existing) { showProfileName(existing); profileDialog.close(); return; }
+  }
   const nickname = $('profileNickname').value.trim().normalize('NFC');
-  if (!nickname || nickname.length > 24) {
-    $('profileStatus').textContent = '닉네임을 1~24자로 입력해줘.';
+  if (!nickname || Array.from(nickname).length > 9) {
+    $('profileStatus').textContent = '닉네임을 1~9자로 입력해줘.';
     return;
   }
-  if (!save('keystudio-profile-nickname',nickname)) {
-    $('profileStatus').textContent = '브라우저에 저장하지 못했어.';
+  if (nickname.includes('/') || nickname === '.' || nickname === '..' || /^__.*__$/.test(nickname)) {
+    $('profileStatus').textContent = '이 닉네임은 사용할 수 없어. 다른 이름을 입력해줘.';
     return;
   }
-  $('postNickname').value = nickname;
-  profileDialog.close();
+  if (pendingNickname !== nickname) {
+    pendingNickname = nickname;
+    $('profileStatus').textContent = '‘'+nickname+'’으로 정할까? 한 번 저장하면 바꿀 수 없어.';
+    profileSave.textContent = '확정하기';
+    return;
+  }
+  profileSave.disabled = true;
+  $('profileStatus').textContent = '저장 중이야.';
+  profileBusy = true;
+  const account = accountProfile;
+  try {
+    if (usesAccountNickname()) {
+      if (!account) throw new Error('Google 로그인 후 닉네임을 설정해줘.');
+      await account.create(nickname);
+      if (accountProfile !== account) return;
+    } else if (!save('keystudio-once-nickname',nickname)) {
+      throw new Error('브라우저에 저장하지 못했어.');
+    }
+    showProfileName(nickname);
+    if (profileDialog.open) $('editProfile').onclick();
+  } catch (error) {
+    $('profileStatus').textContent = error.code === 'permission-denied' ? '이미 사용 중이거나 저장 권한이 없어. 다른 닉네임을 시도해줘.' : error.code ? '저장하지 못했어. 잠시 후 다시 시도해줘.' : error.message;
+  } finally { profileBusy = false; profileSave.disabled = false; }
 };
 function updatePostType() {
   const suggestion = $('newsPostType').value === 'suggestion';
@@ -1268,8 +1352,8 @@ async function readArticlePhoto(file) {
   } finally { bitmap.close(); }
 }
 async function articleDraft() {
-  const nickname = $('postNickname').value.trim().normalize('NFC');
-  if (!nickname || nickname.length > 24 || /[\r\n\t]/.test(nickname)) throw new Error('닉네임을 1~24자로 입력해줘.');
+  const nickname = profileName;
+  if (!nickname) throw new Error('상단 원형 프로필에서 닉네임을 먼저 설정해줘.');
   const enteredTitle = $('postTitle').value.trim(), text = $('postText').value.trim().normalize('NFC');
   const title = enteredTitle && $('newsPostType').value === 'suggestion' ? '[기능 제안] '+enteredTitle : enteredTitle;
   if (!title || !text || title.length > 80 || text.length > 10000) throw new Error('제목 80자, 본문 10,000자 이내로 입력해줘.');
@@ -1518,6 +1602,24 @@ async function connectCommunity() {
     passages.push({id,title:'공개 글 · '+title,text,author:'타건실 커뮤니티'});
   }
   authSdk.onAuthStateChanged(auth,user=>{
+    showProfileName('');
+    accountProfile = null;
+    if (user) {
+      const ref = dbSdk.doc(db,'profiles',user.uid);
+      const account = {
+        posts: ()=>dbSdk.getDocs(dbSdk.query(articles,dbSdk.where('owner','==',user.uid),dbSdk.limit(24))),
+        read: readPublicArticle,
+        create(nickname) {
+        const batch = dbSdk.writeBatch(db);
+        batch.set(ref,{nickname});
+        batch.set(dbSdk.doc(db,'nicknames',nickname),{uid:user.uid});
+        return batch.commit();
+      }};
+      accountProfile = account;
+      dbSdk.getDoc(ref).then(doc=>{
+        if (accountProfile === account && doc.exists()) showProfileName(doc.data().nickname);
+      }).catch(()=>{});
+    }
     entryGoogleLogin.disabled = false;
     entryLoginStatus.textContent = '';
     if (user) enterAfterLogin();
@@ -1677,6 +1779,24 @@ connectCommunity().catch(()=>{
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    match /nicknames/{nickname} {
+      allow create: if request.auth != null
+        && request.auth.token.firebase.sign_in_provider == 'google.com'
+        && request.resource.data.keys().hasOnly(['uid'])
+        && request.resource.data.uid == request.auth.uid
+        && getAfter(/databases/$(database)/documents/profiles/$(request.auth.uid)).data.nickname == nickname;
+    }
+    match /profiles/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+      allow create: if request.auth != null && request.auth.uid == uid
+        && request.auth.token.firebase.sign_in_provider == 'google.com'
+        && request.resource.data.keys().hasOnly(['nickname'])
+        && request.resource.data.nickname is string
+        && request.resource.data.nickname.size() >= 1
+        && request.resource.data.nickname.size() <= 9
+        && request.resource.data.nickname.matches('.*[^ ].*')
+        && getAfter(/databases/$(database)/documents/nicknames/$(request.resource.data.nickname)).data.uid == uid;
+    }
     match /articles/{id} {
       allow get: if true;
       allow list: if request.query.limit <= 24;
@@ -1684,12 +1804,7 @@ service cloud.firestore {
         && request.auth.token.firebase.sign_in_provider == 'google.com'
         && request.resource.data.keys().hasAll(['title', 'text', 'photo', 'owner', 'createdAt', 'views'])
         && request.resource.data.keys().hasOnly(['title', 'text', 'photo', 'photoSource', 'originalText', 'nickname', 'owner', 'createdAt', 'views'])
-        && (!('nickname' in request.resource.data) || (
-          request.resource.data.nickname is string
-          && request.resource.data.nickname.size() > 0
-          && request.resource.data.nickname.size() <= 24
-          && request.resource.data.nickname.matches('.*[^ ].*')
-        ))
+        && request.resource.data.nickname == get(/databases/$(database)/documents/profiles/$(request.auth.uid)).data.nickname
         && request.resource.data.get('originalText', false) is bool
         && request.resource.data.views is int
         && request.resource.data.views == 0
