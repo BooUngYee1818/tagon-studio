@@ -188,6 +188,8 @@ main .typewriter textarea{color:#29251d;background:var(--paper)}
   <button id="communitySuggest" class="primary">기능 제안하기</button>
   <h3>공개 기사</h3>
   <div id="newsFeed" class="news-feed"></div>
+  <button id="moreNews" type="button" hidden>이전 글 더 보기</button>
+  <p id="moreNewsStatus" role="status"></p>
 </section>
 <dialog id="readNewsDialog" class="privacy-dialog" aria-label="기사 읽기">
   <div id="readNewsBody"></div>
@@ -1667,11 +1669,13 @@ async function connectCommunity() {
     if (!article || article.views < 1) showFeaturedNews(null);
     else showFeaturedNews(article,()=>readPublicArticle(top));
   },()=>showFeaturedNews(null));
-  dbSdk.onSnapshot(articleQuery,snapshot=>{
+  const moreNews = $('moreNews'), moreNewsStatus = $('moreNewsStatus');
+  let latestArticles = [], olderArticles = [], nextArticle = null, feedVersion = 0;
+  function renderNewsFeed() {
     const feed = $('newsFeed');
     feed.replaceChildren();
-    if (snapshot.empty) feed.textContent = '아직 공개 기사가 없어.';
-    snapshot.forEach(doc=>{
+    if (!latestArticles.length) feed.textContent = '아직 공개 기사가 없어.';
+    for (const doc of [...latestArticles,...olderArticles]) {
       const article = doc.data(), card = articleCard({title:article.title,text:articleExcerpt(article.text),nickname:article.nickname},false);
       const read = document.createElement('button');
       read.textContent = '기사 읽기';
@@ -1688,9 +1692,70 @@ async function connectCommunity() {
       };
       const container = document.createElement('div');
       container.append(card,read,practice);
+      if (auth.currentUser && article.owner === auth.currentUser.uid) {
+        const remove = document.createElement('button');
+        remove.type = 'button';
+        remove.textContent = '내 글 삭제';
+        remove.onclick = async ()=>{
+          if (!window.confirm('이 글을 삭제할까? 삭제한 글은 되돌릴 수 없어.')) return;
+          remove.disabled = true;
+          try {
+            await dbSdk.deleteDoc(doc.ref);
+            olderArticles = olderArticles.filter(item=>item.id !== doc.id);
+            renderNewsFeed();
+            moreNewsStatus.textContent = '글을 삭제했어.';
+          } catch (error) {
+            moreNewsStatus.textContent = error.code === 'permission-denied'
+              ? '삭제 권한을 확인해줘. 계속 안 되면 운영자에게 알려줘.'
+              : '글을 삭제하지 못했어. 다시 시도해줘.';
+            remove.disabled = false;
+          }
+        };
+        container.append(remove);
+      }
       feed.append(container);
-    });
-  },()=>{ $('newsFeed').textContent = '공개 기사를 불러오지 못했어.'; });
+    }
+    moreNews.hidden = !nextArticle;
+  }
+  authSdk.onAuthStateChanged(auth,()=>{
+    if (latestArticles.length) renderNewsFeed();
+  });
+  dbSdk.onSnapshot(articleQuery,snapshot=>{
+    const changed = latestArticles.length !== snapshot.size ||
+      latestArticles.some((doc,index)=>doc.id !== snapshot.docs[index].id);
+    latestArticles = snapshot.docs;
+    if (changed) {
+      feedVersion++;
+      olderArticles = [];
+      nextArticle = snapshot.size === 24 ? snapshot.docs.at(-1) : null;
+      moreNewsStatus.textContent = '';
+    }
+    renderNewsFeed();
+  },()=>{
+    feedVersion++;
+    nextArticle = null;
+    moreNews.hidden = true;
+    $('newsFeed').textContent = '공개 기사를 불러오지 못했어.';
+  });
+  moreNews.onclick = async ()=>{
+    if (!nextArticle || moreNews.disabled) return;
+    moreNews.disabled = true;
+    moreNewsStatus.textContent = '이전 글을 불러오는 중이야.';
+    const version = feedVersion;
+    try {
+      const page = await dbSdk.getDocs(dbSdk.query(articles,
+        dbSdk.orderBy('createdAt','desc'),dbSdk.startAfter(nextArticle),dbSdk.limit(24)));
+      if (version !== feedVersion) return;
+      olderArticles.push(...page.docs);
+      nextArticle = page.size === 24 ? page.docs.at(-1) : null;
+      moreNewsStatus.textContent = nextArticle ? '' : '모든 글을 불러왔어.';
+      renderNewsFeed();
+    } catch {
+      if (version === feedVersion) moreNewsStatus.textContent = '이전 글을 불러오지 못했어. 다시 눌러줘.';
+    } finally {
+      moreNews.disabled = false;
+    }
+  };
   $('newsForm').onsubmit = async event=>{
     event.preventDefault();
     const user = auth.currentUser;
@@ -1822,6 +1887,7 @@ service cloud.firestore {
         && (request.resource.data.get('photoSource', '') == '' || request.resource.data.photoSource.matches('https://[^ ]+'))
         && (request.resource.data.photo == '' || request.resource.data.photo.matches('data:image/jpeg;base64,[A-Za-z0-9+/]+=*'))
         && request.resource.data.createdAt == request.time;
+      allow delete: if request.auth != null && resource.data.owner == request.auth.uid;
       allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['views'])
         && request.resource.data.views is int
         && request.resource.data.views == resource.data.get('views', 0) + 1;
