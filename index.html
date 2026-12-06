@@ -336,6 +336,18 @@ button[aria-pressed=true], .primary, .entry-login .primary {
 .keyboard-stage[data-spin=true] .keyboard[data-wide=true] { animation:wide-board-turn 10s ease-in-out infinite alternate; }
 @keyframes wide-board-turn { from {transform:rotateX(18deg) rotateZ(-3deg);} to {transform:rotateX(26deg) rotateZ(3deg);} }
 @media(prefers-reduced-motion:reduce){.keyboard-deck,.keyboard-stage[data-spin=true] .keyboard[data-wide=true]{animation:none;}}
+#layoutMatch {margin:.55rem 0;}
+#matchActions:not([hidden]) {display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin-top:.35rem;}
+#matchActions select {max-width:100%;}
+.keyboard-stage .keyboard[data-layout="splitF"] {background:transparent;border-color:transparent;box-shadow:none;}
+.keyboard[data-layout="splitF"] .keyboard-deck::before,.keyboard[data-layout="splitF"] .keyboard-deck::after {
+  content:"";position:absolute;top:-.2em;bottom:-.2em;background:linear-gradient(150deg,#526150,#253329);border:1px solid #809078;border-radius:.23em;box-shadow:0 .1em .12em #1c271f;
+}
+.keyboard[data-layout="splitF"] .keyboard-deck::before {left:-.2em;width:calc(var(--left-case)*1em + .35em);}
+.keyboard[data-layout="splitF"] .keyboard-deck::after {left:calc(var(--right-start)*1em - .18em);right:-.2em;}
+.keyboard[data-layout="splitF"] .key {z-index:1;}
+.keyboard-deck .key[data-face] .keycap {background:#49544b;color:#dee3d8;}
+.keyboard-stage .key[data-knob],.keyboard-deck .key[data-knob] .keycap {border-radius:50%;}
 #layoutEditor { margin: 12px 0; } #layoutEditor textarea {display:block;width:100%;margin:.5em 0;min-height:6em;font: .85em/1.5 monospace;} #layoutEditor .controls { margin-top:.5em; }
 #probePad { border: 2px solid var(--accent); border-radius: 9px; padding: 12px; }
 #probeHistory { padding-inline-start: 1.5em; }
@@ -467,7 +479,7 @@ button[aria-pressed=true], .primary, .entry-login .primary {
 <section class="panel" id="keys" hidden>
 <h2>키보드 검사</h2>
 <div class="controls">
-<label>배열 <select id="layout"><option value="108">108키 풀배열</option><option value="106">106키 · 한/영·한자</option><option value="full" selected>104키 풀배열</option><option value="101">101키 · 클래식</option><option value="1800">1800 · 분리형 편집 키</option><option value="96">95~96%급 · 압축 풀배열</option><option value="southpaw">왼쪽 숫자패드 · 96%</option><option value="tkl">80% · 텐키리스</option><option value="75">75% · F열과 방향키</option><option value="laptop">노트북 · 소형</option><option value="frl">70% · F열 없는 텐키리스</option><option value="alice">앨리스형 · 양쪽이 기울어진 배열</option><option value="split">분리형 · 좌우 두 조각</option><option value="65">65% · 방향키</option><option value="60">60% · 미니</option><option value="ortho5">직교형 · 숫자열 포함 5행</option><option value="ortho">직교형 · 4행</option><option value="40">40% · 미니</option><option value="pad">독립 숫자패드 · 17키</option><option value="custom" disabled>내가 저장한 배열</option><option value="unknown">내 배열을 모르겠어 · 야전교범 열기</option></select></label>
+<label>배열 <select id="layout"><option value="108">108키 풀배열</option><option value="106">106키 · 한/영·한자</option><option value="full" selected>104키 풀배열</option><option value="101">101키 · 클래식</option><option value="1800">1800 · 분리형 편집 키</option><option value="96">95~96%급 · 압축 풀배열</option><option value="southpaw">왼쪽 숫자패드 · 96%</option><option value="tkl">80% · 텐키리스</option><option value="splitF">분리형 · F1~F12와 M1~M5</option><option value="75">75% · F열과 방향키</option><option value="laptop">노트북 · 소형</option><option value="frl">70% · F열 없는 텐키리스</option><option value="alice">앨리스형 · 양쪽이 기울어진 배열</option><option value="split">분리형 · 좌우 두 조각 (65키)</option><option value="65">65% · 방향키</option><option value="60">60% · 미니</option><option value="ortho5">직교형 · 숫자열 포함 5행</option><option value="ortho">직교형 · 4행</option><option value="40">40% · 미니</option><option value="pad">독립 숫자패드 · 17키</option><option value="custom" disabled>내가 저장한 배열</option><option value="unknown">내 배열을 모르겠어 · 야전교범 열기</option></select></label>
 <button type="button" id="showAtlas">내 배열을 모르겠어</button>
 <label>키 형태 <select id="shape"><option value="ansi">ANSI · 한글 표기</option><option value="iso">ISO</option><option value="jis">JIS</option><option value="mac">Mac ANSI</option></select></label>
 <button id="capture" class="primary" aria-pressed="false">검사 시작</button><button id="clearKeys">초기화</button>
@@ -485,10 +497,15 @@ button[aria-pressed=true], .primary, .entry-login .primary {
   <div class="controls"><button type="button" id="applyCustom">내 배열로 검사</button><button type="button" id="useCurrentLayout">현재 배열 불러오기</button></div>
   <output id="layoutNotice" role="status"></output>
 </details>
+<p id="splitKeyNote" hidden>양쪽 스페이스바는 같은 신호를 보내면 함께 켜져. M1~M5·Fn·노브는 위치만 표시해. 매크로를 누르면 설정한 키 입력이 잡힐 수 있어.</p>
 <div class="stats"><span id="coverage"></span><span id="rollover"></span><span id="lastKey"></span></div>
 <div class="keyboard-stage" id="keyboardStage" tabindex="0" aria-label="키보드 입력 검사. Esc로 종료"><div class="keyboard" id="keyboard" aria-hidden="true"></div></div>
 <div class="controls"><button id="spin" aria-pressed="true">미리보기 회전 켜짐</button><small>키캡이 사라지고 초록 자리가 남으면 입력 확인 완료.</small></div>
 <output id="extraKeys"></output>
+<div id="layoutMatch">
+  <small id="matchStatus" role="status">다른 배열의 키가 입력되면 여기서 맞는 배열을 제안해.</small>
+  <div id="matchActions" hidden><label>배열 후보 <select id="matchChoices"></select></label> <button type="button" id="useMatch">이 배열로 계속 검사</button></div>
+</div>
 <div class="inspection-result">
   <p>가진 배열을 고르고 각 키를 한 번씩 눌러 봐. Esc는 마지막에 눌러. 검사를 마치면 화면 배열에서 입력이 잡히지 않은 키가 문의 문구에 들어가.</p>
   <div class="controls"><button type="button" id="finishFullScan" class="primary">전체 검사 마치고 문의 문구 보기</button><button type="button" id="chooseKeyboardUSB" hidden>USB 키보드 확인 (선택)</button></div>
@@ -945,7 +962,42 @@ function mainKeyWidth(code,layout,shape) {
   if (code==='Space') return shape==='jis'?3.5:layout==='101'?7:layout==='106'?4.25:layout==='laptop'?5:6.25;
   return /^(Control|Alt|Meta)(Left|Right)$|^ContextMenu$/.test(code)?1.25:1;
 }
+const faceLabels = {Macro1:'M1',Macro2:'M2',Macro3:'M3',Macro4:'M4',Macro5:'M5',LayerLeft:'Fn',LayerRight:'Fn1',DialLeft:'노브',DialRight:'노브'};
+function testableCodes(deck) {
+  return [...new Set(deck.keys.map(k=>k.code).filter(code=>!Object.hasOwn(faceLabels,code)))];
+}
+function splitFunctionDeck(shape) {
+  const rows=stockRows('75',shape);
+  const keys=[];
+  function place(codes,x,y) {
+    for (const code of codes) {
+      const w=code==='Space'?2.25:mainKeyWidth(code,'75',shape);
+      keys.push({code,x,y,w,h:1});
+      x+=w;
+    }
+    return x;
+  }
+  const cuts=['F7','Digit7','KeyY','KeyH','KeyN'];
+  const left=[],right=[];
+  for (let i=0;i<cuts.length;i++) {
+    const cut=rows[i].indexOf(cuts[i]);
+    left.push([i===0?'DialLeft':'Macro'+i,...rows[i].slice(0,cut)]);
+    const rest=rows[i].slice(cut);
+    if (i===0) rest.push('Insert','Delete','DialRight');
+    if (i===1) rest.pop(); // Delete sits in the function row.
+    if (i===4) rest.push('ControlRight');
+    right.push(rest);
+  }
+  left.push(['Macro5','ControlLeft','MetaLeft','AltLeft','LayerLeft',...(shape==='jis'?['NonConvert']:[]),'Space']);
+  right.push(['Space',...(shape==='jis'?['Convert','KanaMode']:[]),'AltRight','LayerRight','Home','ArrowLeft','ArrowDown','ArrowRight']);
+  const y=i=>i+(i>0?.28:0);
+  const leftCase=Math.max(...left.map((codes,i)=>place(codes,0,y(i))));
+  const rightStart=leftCase+1.85;
+  const width=Math.max(...right.map((codes,i)=>place(codes,rightStart,y(i))));
+  return {keys,width,height:y(5)+1,leftCase,rightStart};
+}
 function makeDeck(layout,shape) {
+  if (layout==='splitF') return splitFunctionDeck(shape);
   const keys=[];
   const add=(code,x,y,w=1,h=1,angle=0)=>{if (code) keys.push({code,x,y,w,h,angle});};
   const withPad=['unknown','full','106','101','108','96','1800','southpaw','pad'].includes(layout);
@@ -1009,7 +1061,7 @@ function keyboardDeck(){
   if (cachedDeck?.id!==id) cachedDeck={id,...makeDeck(ui.layout.value,ui.shape.value)};
   return cachedDeck;
 }
-function expectedCodes() { return [...new Set(keyboardDeck().keys.map(k=>k.code))]; }
+function expectedCodes() { return testableCodes(keyboardDeck()); }
 function layoutAsText() {
   const keys=keyboardDeck().keys;
   const rows=[];
@@ -1032,6 +1084,7 @@ const atlasHints={
   southpaw:'숫자패드가 글자 키 왼쪽에 있어.',tkl:'숫자패드가 빠지고 편집 키와 방향키가 남아.',
   '75':'F열과 방향키가 글자 키 가까이에 붙어 있어.',laptop:'노트북에서 볼 수 있는 짧은 편집 키 열이야.',
   frl:'F열은 없고 편집 키 묶음이 떨어져 있어.',alice:'가운데가 벌어지고 글자 키가 양쪽으로 기울어져 있어.',
+  splitF:'두 판이 나뉘고 F6·F7 사이가 벌어져. 왼쪽 가장자리에 M1~M5가 있어.',
   split:'왼손과 오른손이 서로 다른 판을 써.', '65':'F열 없이 오른쪽 아래에 방향키가 있어.',
   '60':'글자 키 중심이고 F열과 독립 방향키가 없어.',ortho5:'숫자열까지 다섯 줄이 격자처럼 정렬돼.',
   ortho:'네 줄의 키가 위아래 일직선으로 놓여 있어.', '40':'숫자열도 줄여서 글자 키가 네 줄 정도 남아.',
@@ -1093,6 +1146,62 @@ $('applyCustom').onclick=()=>{
   ui.layout.onchange();const saved=save('tagon-custom-layout-v1',text);
   $('layoutNotice').textContent=saved?'내 배열을 이 브라우저에 저장했어.':'이번 검사에 내 배열을 적용했어.';
 };
+const layoutIndexes=new Map();
+function indexLayouts(shape) {
+  if (!layoutIndexes.has(shape)) {
+    layoutIndexes.set(shape,Object.keys(atlasHints).map(layout=>({
+      layout,shape,codes:new Set(testableCodes(makeDeck(layout,shape)))
+    })));
+  }
+  return layoutIndexes.get(shape);
+}
+function layoutMatches(current,shape,observed,extra) {
+  const shapes=new Set([shape]);
+  if (extra.includes('IntlBackslash')) shapes.add('iso');
+  if (extra.some(code=>['IntlRo','IntlYen','NonConvert','Convert','KanaMode'].includes(code))) shapes.add('jis');
+  const all=[...shapes].flatMap(indexLayouts);
+  // Unknown macro/media signals have no reliable physical position.
+  const evidence=[...observed].filter(code=>all.some(item=>item.codes.has(code)));
+  if (!extra.some(code=>evidence.includes(code))) return [];
+  const split=current==='split' || current==='splitF';
+  const candidates=all.filter(item=>(item.layout!==current || item.shape!==shape) && evidence.every(code=>item.codes.has(code)));
+  function priority(item) {
+    if (item.layout===current) return 0;
+    if (split && (item.layout==='split' || item.layout==='splitF')) return 1;
+    return 2;
+  }
+  return candidates.sort((a,b)=>priority(a)-priority(b) || Number(b.shape===shape)-Number(a.shape===shape) || a.codes.size-b.codes.size);
+}
+let matchSignature='';
+function updateLayoutMatch(extra) {
+  const layout=ui.layout.value, shape=ui.shape.value;
+  const signature=[layout,shape,seen.size,...extra].join('/');
+  if (matchSignature===signature) return;
+  matchSignature=signature;
+  const status=$('matchStatus'), actions=$('matchActions'), choices=$('matchChoices');
+  const candidates=extra.length?layoutMatches(layout,shape,seen,extra):[];
+  const message=!extra.length?'다른 배열의 키가 입력되면 여기서 맞는 배열을 제안해.':
+    candidates.length?'현재 배열에 없는 키를 감지했어. F열과 숫자패드처럼 위치가 다른 키를 더 누르거나, 모양이 맞는 후보를 골라 줘.':
+    '현재 배열에 없는 신호가 잡혔어. 이 입력만으로는 맞는 배열을 찾기 어려워. ‘내 배열을 모르겠어’에서 모양을 확인해 줘.';
+  if (status.textContent!==message) status.textContent=message;
+  actions.hidden=!candidates.length;
+  const oldChoice=choices.value;
+  choices.replaceChildren(...candidates.map(item=>{
+    const label=ui.layout.querySelector('option[value="'+item.layout+'"]').textContent;
+    const form=item.shape===shape?'':' · '+ui.shape.querySelector('option[value="'+item.shape+'"]').textContent;
+    return new Option(label+form,item.layout+'/'+item.shape);
+  }));
+  if (candidates.some(item=>item.layout+'/'+item.shape===oldChoice)) choices.value=oldChoice;
+}
+$('useMatch').onclick=()=>{
+  const choice=$('matchChoices').selectedOptions[0];
+  if (!choice || $('matchActions').hidden) return;
+  const [layout,shape]=choice.value.split('/');
+  ui.layout.value=layout;
+  ui.shape.value=shape;
+  ui.layout.onchange();
+  capture(true);
+};
 function inspectionLayoutLabel() {
   const layout = ui.layout.value === 'unknown' ? '배열 미지정' : ui.layout.selectedOptions[0].textContent;
   return layout + ' · ' + ui.shape.selectedOptions[0].textContent;
@@ -1146,7 +1255,7 @@ function drawInspectionCard() {
   for(const k of deck.keys){
     const x=margin+inset+k.x*unit,y=boardTop+inset+k.y*unit;
     const w=(k.w-.065)*unit,h=(k.h-.085)*unit,hit=seen.has(k.code);
-    box(x,y,w,h,5,hit?green:unchecked);
+    box(x,y,w,h,5,Object.hasOwn(faceLabels,k.code)?'#5a635b':hit?green:unchecked);
     type(keyName(k.code),x+w/2,y+h/2+6,17,hit?'#1f321e':'#e3e8d8',650,'center',w-4);
   }
   box(margin,boardBottom+30,18,18,4,green);
@@ -1381,6 +1490,7 @@ $('copyRepair').onclick = async ()=>{
   }
 };
 function keyName(code) {
+  if (Object.hasOwn(faceLabels,code)) return faceLabels[code];
   const media = {AudioVolumeMute:'Mute',AudioVolumeDown:'Vol−',AudioVolumeUp:'Vol+',MediaPlayPause:'▶Ⅱ'};
   if (media[code]) return media[code];
   if (ui.shape.value === 'mac') {
@@ -1398,6 +1508,12 @@ function renderKeyboard() {
     keyNodes.clear();
     const deck=keyboardDeck(), surface=document.createElement('div');
     surface.className='keyboard-deck';
+    ui.keyboard.dataset.layout=ui.layout.value;
+    $('splitKeyNote').hidden=ui.layout.value!=='splitF';
+    if (deck.leftCase) {
+      ui.keyboard.style.setProperty('--left-case',deck.leftCase);
+      ui.keyboard.style.setProperty('--right-start',deck.rightStart);
+    }
     ui.keyboard.dataset.wide=String(deck.width>18);
     ui.keyboard.style.setProperty('--deck-w',deck.width);
     ui.keyboard.style.setProperty('--deck-h',deck.height);
@@ -1407,6 +1523,10 @@ function renderKeyboard() {
       key.classList.toggle('modifier',k.w>1 || k.code==='Escape');
       key.dataset.code=k.code; key.title=physicalKeyName(k.code);
       Object.assign(key.style,{left:(k.x/deck.width*100)+'%',top:(k.y/deck.height*100)+'%',width:((k.w-.065)/deck.width*100)+'%',height:((k.h-.085)/deck.height*100)+'%'});
+      if(Object.hasOwn(faceLabels,k.code)) {
+        key.dataset.face='';
+        if (k.code.startsWith('Dial')) key.dataset.knob='';
+      }
       if(k.angle) key.style.transform='rotate('+k.angle+'deg)';
       key.style.setProperty('--hue',Math.round(265+k.x/deck.width*345+k.y*9)+'deg');
       cap.textContent=keyName(k.code);
@@ -1442,6 +1562,7 @@ function renderKeyboard() {
   $('rollover').textContent = '동시 입력 '+down.size+' · 최대 '+maxHeld;
   $('lastKey').textContent = '마지막 키 '+(lastKey || '—');
   const extra = [...seen].filter(code=>!expected.has(code));
+  updateLayoutMatch(extra);
   $('extraKeys').textContent = extra.length ? '배열 밖에서 확인한 키 · ' + extra.map(keyName).join(' · ') : '';
 }
 function capture(active, preview=false) {
