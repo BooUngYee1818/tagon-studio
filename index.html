@@ -172,6 +172,71 @@ button[aria-pressed=true], .primary, .entry-login .primary {
   height: auto;
   object-fit: contain;
 }
+
+.flip-clock {
+  --tile-top: #303030;
+  --tile-bottom: #202020;
+  --tile-ink: #fafafa;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: clamp(2px, 1vw, 12px);
+  padding: clamp(6px, 1vw, 12px) clamp(4px, 1.4vw, 16px);
+  background: #121212;
+  border: 1px solid #484848;
+  border-radius: 10px;
+  color: #f5f5f5;
+  font-family: ui-monospace, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+footer + .flip-clock { margin-top: 24px; }
+.flip-clock-group { display: inline-flex; align-items: baseline; gap: .08em; }
+.flip-clock-date, .flip-clock-year {
+  --tile-top: #f4f4f4;
+  --tile-bottom: #dedede;
+  --tile-ink: #191919;
+  --hinge: rgb(0 0 0 / 18%);
+  font-size: clamp(.7rem, 2.2vw, 1.05rem);
+}
+.flip-clock-date { justify-self: start; }
+.flip-clock-year { justify-self: end; }
+.flip-clock-time { justify-self: center; font-size: clamp(1rem, 4.6vw, 2.25rem); }
+.flip-clock [data-part="tenths"] { font-size: .72em; }
+.flip-clock-tile {
+  position: relative;
+  display: inline-block;
+  width: 1.46em;
+  height: 1.42em;
+  overflow: hidden;
+  border-radius: .15em;
+  vertical-align: bottom;
+  perspective: 6em;
+  color: var(--tile-ink);
+  font-weight: 700;
+}
+.flip-clock [data-part="year"] { width: 2.7em; }
+.flip-clock [data-part="tenths"] { width: .88em; }
+.flip-clock-tile::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  inset: calc(50% - .5px) 0 auto;
+  height: 1px;
+  background: var(--hinge, rgb(0 0 0 / 40%));
+}
+.flip-clock-face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  backface-visibility: hidden;
+}
+.flip-clock-upper { background: var(--tile-top); clip-path: inset(0 0 50%); }
+.flip-clock-lower { background: var(--tile-bottom); clip-path: inset(50% 0 0); }
+.flip-clock-leaf { z-index: 1; }
+.flip-clock-leaf.flip-clock-upper { transform: rotateX(-90deg); }
+.flip-clock-separator { align-self: center; font-size: .79em; }
 </style>
 <dialog class="entry-login" id="loginGate" aria-labelledby="loginGateTitle">
   <div class="brand">타건실 · BOOUNGYEE</div>
@@ -201,6 +266,11 @@ button[aria-pressed=true], .primary, .entry-login .primary {
   </div>
 </dialog>
 <main>
+<time class="flip-clock" aria-live="off" aria-label="현재 날짜와 시간">
+  <span class="flip-clock-group flip-clock-date" aria-hidden="true"><span class="flip-clock-tile" data-part="month"></span><span class="flip-clock-separator">.</span><span class="flip-clock-tile" data-part="day"></span></span>
+  <span class="flip-clock-group flip-clock-time" aria-hidden="true"><span class="flip-clock-tile" data-part="hours"></span><span class="flip-clock-separator">:</span><span class="flip-clock-tile" data-part="minutes"></span><span class="flip-clock-separator">:</span><span class="flip-clock-tile" data-part="seconds"></span><span class="flip-clock-separator">.</span><span class="flip-clock-tile" data-part="tenths"></span></span>
+  <span class="flip-clock-group flip-clock-year" aria-hidden="true"><span class="flip-clock-tile" data-part="year"></span></span>
+</time>
 <header><div class="studio-heading-row"><h1 class="studio-wordmark"><span class="studio-enter" aria-hidden="true">ENTER <small>엔터</small></span><canvas id="shopLogo" width="167" height="94" role="img" aria-label="타건샵 · BooUngYee">타건샵 · BooUngYee</canvas><img id="animatedWordmark" alt="타건실 · BooUngYee" width="360" height="170" hidden></h1><button id="editProfile" type="button" aria-haspopup="dialog" aria-label="닉네임 편집" title="닉네임 편집">☺</button></div><p class="intro">키를 점검하고, 문장을 치고, 타건음을 들어봐.</p></header>
 <nav aria-label="모드 선택">
 <button data-mode="keys">키보드 검사</button><button data-mode="practice">타자 연습</button><button data-mode="game">타자 게임</button><button data-mode="writer">타자기</button>
@@ -444,6 +514,11 @@ button[aria-pressed=true], .primary, .entry-login .primary {
     <form method="dialog"><button class="primary">닫기</button></form>
   </dialog>
 </footer>
+<time class="flip-clock" aria-live="off" aria-label="현재 날짜와 시간">
+  <span class="flip-clock-group flip-clock-date" aria-hidden="true"><span class="flip-clock-tile" data-part="month"></span><span class="flip-clock-separator">.</span><span class="flip-clock-tile" data-part="day"></span></span>
+  <span class="flip-clock-group flip-clock-time" aria-hidden="true"><span class="flip-clock-tile" data-part="hours"></span><span class="flip-clock-separator">:</span><span class="flip-clock-tile" data-part="minutes"></span><span class="flip-clock-separator">:</span><span class="flip-clock-tile" data-part="seconds"></span><span class="flip-clock-separator">.</span><span class="flip-clock-tile" data-part="tenths"></span></span>
+  <span class="flip-clock-group flip-clock-year" aria-hidden="true"><span class="flip-clock-tile" data-part="year"></span></span>
+</time>
 </main>
 <script>
 const animatedWordmark = document.getElementById('animatedWordmark');
@@ -2706,6 +2781,84 @@ connectCommunity().catch(()=>{
   $('communityStatus').textContent = 'Google 로그인 서비스를 불러오지 못했어.';
   $('newsStatus').textContent = 'Google 로그인 서비스를 불러오지 못했어.';
 });
+
+function startFlipClocks() {
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const clocks = [...document.querySelectorAll('.flip-clock')];
+  const visible = new Set(clocks);
+  const tiles = new Map();
+  const pad = value => String(value).padStart(2, '0');
+  let timer;
+
+  function makeFace(side, moving) {
+    const face = document.createElement('span');
+    face.className = 'flip-clock-face flip-clock-' + side + (moving ? ' flip-clock-leaf' : '');
+    return face;
+  }
+
+  for (const clock of clocks) {
+    const parts = [...clock.querySelectorAll('[data-part]')].map(tile => {
+      const top = makeFace('upper', false), base = makeFace('lower', false);
+      const front = makeFace('upper', true), back = makeFace('lower', true);
+      tile.append(top, base, front, back);
+      return {part: tile.dataset.part, top, base, front, back};
+    });
+    tiles.set(clock, parts);
+  }
+
+  function setTile(tile, value, animate) {
+    const previous = tile.top.textContent;
+    if (value === previous) return;
+    tile.top.textContent = tile.back.textContent = value;
+    tile.base.textContent = tile.front.textContent = previous || value;
+    if (!animate || !previous || !tile.front.animate) return;
+    const duration = tile.part === 'tenths' ? 74 : 210;
+    tile.front.animate([
+      {transform:'rotateX(0deg)', easing:'ease-in'}, {transform:'rotateX(-90deg)', offset:.5}, {transform:'rotateX(-90deg)'}
+    ], {duration});
+    tile.back.animate([
+      {transform:'rotateX(90deg)'}, {transform:'rotateX(90deg)', offset:.5, easing:'ease-out'}, {transform:'rotateX(0deg)'}
+    ], {duration});
+  }
+
+  function draw(now, animate) {
+    const values = {
+      year: String(now.getFullYear()), month: pad(now.getMonth() + 1), day: pad(now.getDate()),
+      hours: pad(now.getHours()), minutes: pad(now.getMinutes()), seconds: pad(now.getSeconds()),
+      tenths: String(Math.floor(now.getMilliseconds() / 100))
+    };
+    const date = values.year + '-' + values.month + '-' + values.day;
+    const time = values.hours + ':' + values.minutes + ':' + values.seconds;
+    for (const clock of clocks) {
+      if (clock.dateTime !== date + 'T' + time) {
+        clock.dateTime = date + 'T' + time;
+        clock.setAttribute('aria-label', date + ' ' + time);
+      }
+      const flip = animate && visible.has(clock) && !reduceMotion.matches;
+      for (const tile of tiles.get(clock)) setTile(tile, values[tile.part], flip);
+    }
+  }
+
+  function tick(animate = true) {
+    clearTimeout(timer);
+    if (document.hidden) return;
+    draw(new Date(), animate);
+    timer = setTimeout(tick, 100 - Date.now() % 100);
+  }
+
+  tick(false);
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) visible.add(entry.target);
+        else visible.delete(entry.target);
+      }
+    });
+    clocks.forEach(clock => observer.observe(clock));
+  }
+  document.addEventListener('visibilitychange', () => tick(false));
+}
+startFlipClocks();
 </script>
 <!-- Firebase setup
 1. Create a Firebase web app and paste its Web SDK configuration into firebaseConfig above.
