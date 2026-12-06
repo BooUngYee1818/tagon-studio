@@ -179,10 +179,7 @@ button[aria-pressed=true], .primary, .entry-login .primary {
   align-items: center;
   gap: clamp(2px, 1vw, 12px);
   padding: clamp(6px, 1vw, 12px) clamp(4px, 1.4vw, 16px);
-  background: #fff;
-  border: 1px solid #d4d4d4;
-  border-radius: 10px;
-  color: #000;
+  color: var(--ink);
   font-family: ui-monospace, Consolas, monospace;
   font-variant-numeric: tabular-nums;
   line-height: 1;
@@ -224,10 +221,14 @@ button[aria-pressed=true], .primary, .entry-login .primary {
   display: grid;
   place-items: center;
   background: #fff;
+  color: #000;
   backface-visibility: hidden;
 }
 .flip-clock-upper { clip-path: inset(0 0 50%); }
 .flip-clock-lower { clip-path: inset(50% 0 0); }
+.flip-clock-video .flip-clock-tile { border: 0; }
+.flip-clock-video .flip-clock-upper { background: #f35b51; color: #000; }
+.flip-clock-video .flip-clock-lower { background: #2054a5; color: #fff; }
 .flip-clock-leaf { z-index: 1; }
 .flip-clock-leaf.flip-clock-upper { transform: rotateX(-90deg); }
 .flip-clock-separator { align-self: center; font-size: .79em; }
@@ -479,7 +480,7 @@ button[aria-pressed=true], .primary, .entry-login .primary {
   <p id="musicTypingStatus" role="status">글과 곡을 고르고 시작해봐.</p>
 </section>
 <footer class="creator-footer">
-  <time class="flip-clock" aria-live="off" aria-label="현재 날짜와 시간">
+  <time class="flip-clock flip-clock-video" aria-live="off" aria-label="현재 날짜와 시간">
     <span class="flip-clock-group flip-clock-date" aria-hidden="true"><span class="flip-clock-tile" data-part="month"></span><span class="flip-clock-separator">.</span><span class="flip-clock-tile" data-part="day"></span></span>
     <span class="flip-clock-group flip-clock-time" aria-hidden="true"><span class="flip-clock-tile" data-part="hours"></span><span class="flip-clock-separator">:</span><span class="flip-clock-tile" data-part="minutes"></span><span class="flip-clock-separator">:</span><span class="flip-clock-tile" data-part="seconds"></span><span class="flip-clock-separator">.</span><span class="flip-clock-tile" data-part="tenths"></span></span>
     <span class="flip-clock-group flip-clock-year" aria-hidden="true"><span class="flip-clock-tile" data-part="year"></span></span>
