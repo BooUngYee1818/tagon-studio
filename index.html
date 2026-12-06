@@ -1197,8 +1197,12 @@ function populateProbeKeys() {
   select.replaceChildren(...codes.map(code => new Option(physicalKeyName(code),code)));
   select.value = codes.includes(previous) ? previous : 'Space';
 }
+function isPrintScreen(event) {
+  return event.code === 'PrintScreen' || event.key === 'PrintScreen';
+}
 function probeFinding(test) {
   if (test.others.size) return '다른 키 입력도 감지';
+  if (test.code === 'PrintScreen' && test.hits === 0) return '브라우저에서 미확인 · 운영체제가 캡처 키를 처리할 수 있음';
   if (test.hits === 0) return '입력 신호 없음';
   if (test.hits < 3) return '입력이 일부만 잡힘';
   if (test.hits > 3) return '누른 횟수보다 입력이 많음';
@@ -1228,32 +1232,47 @@ function stopProbe(note) {
 $('probeStart').onclick = ()=>{
   capture(false);
   const code = $('probeKey').value;
-  activeProbe = {code,hits:0,others:new Map(),held:new Set()};
+  activeProbe = {code,hits:0,others:new Map(),held:new Set(),printAwaitingRelease:false};
   $('probeLive').hidden = false;
   $('probeStart').disabled = true;
   $('probeKey').disabled = true;
   $('probeStatus').textContent = '';
   const pad = $('probePad');
   pad.textContent = physicalKeyName(code)+' 키를 천천히 세 번 눌렀다 떼고 아래 결과 보기를 눌러. 입력이 전혀 없어도 결과를 볼 수 있어.';
+  if (code === 'PrintScreen') pad.textContent += ' 캡처 창이 뜨면 Esc로 닫고 돌아와. 사이트에 전달된 신호만 기록해.';
   pad.focus();
 };
 const probePad = $('probePad');
-probePad.addEventListener('keydown',event=>{
-  const test = activeProbe;
-  if (!test) return;
-  const code = event.code;
-  if (code === 'Tab' && (code !== test.code || event.shiftKey)) return;
-  event.preventDefault();
-  if (!code || code === 'Unidentified' || event.repeat || test.held.has(code)) return;
-  test.held.add(code);
+function recordProbeInput(test,code,simultaneous) {
   if (code === test.code) test.hits++;
   else test.others.set(code,(test.others.get(code)||0)+1);
   seen.add(code);
-  maxHeld = Math.max(maxHeld,test.held.size);
+  maxHeld = Math.max(maxHeld,simultaneous);
   lastKey = physicalKeyName(code);
+}
+probePad.addEventListener('keydown',event=>{
+  const test = activeProbe;
+  if (!test) return;
+  const code = isPrintScreen(event) ? 'PrintScreen' : event.code;
+  if (code === 'Tab' && (code !== test.code || event.shiftKey)) return;
+  if (code !== 'PrintScreen') event.preventDefault();
+  if (!code || code === 'Unidentified' || event.repeat || test.held.has(code)) return;
+  test.held.add(code);
+  if (code === 'PrintScreen') test.printAwaitingRelease = true;
+  recordProbeInput(test,code,test.held.size);
   renderKeyboard();
 });
-probePad.addEventListener('keyup',event=>{ if (activeProbe) {activeProbe.held.delete(event.code); renderKeyboard();} });
+probePad.addEventListener('keyup',event=>{
+  const test = activeProbe;
+  if (!test) return;
+  const code = isPrintScreen(event) ? 'PrintScreen' : event.code;
+  if (code === 'PrintScreen') {
+    if (!test.printAwaitingRelease) recordProbeInput(test,code,1);
+    test.printAwaitingRelease = false;
+  }
+  test.held.delete(code);
+  renderKeyboard();
+});
 probePad.addEventListener('blur',()=>{ if (activeProbe) activeProbe.held.clear(); });
 document.addEventListener('focusin',event=>{
   if (activeProbe && !$('probeLive').contains(event.target)) stopProbe('검사 영역을 벗어났어. 준비되면 다시 시작해.');
@@ -2357,14 +2376,14 @@ $('clearKeys').onclick = ()=>{
 };
 $('spin').onclick = ()=>{ spin=!spin; renderSpin(); if (capturing) $('keyboardStage').focus({preventScroll:true}); };
 window.addEventListener('blur',()=>{
-  stopProbe('창을 벗어나 검사를 멈췄어. 다시 시작해 줘.');
+  if (activeProbe?.code !== 'PrintScreen') stopProbe('창을 벗어나 검사를 멈췄어. 다시 시작해 줘.');
   if (capturing) { down.clear(); renderKeyboard(); }
 });
 window.addEventListener('keydown',event=>{
   if (!capturing || mode !== 'keys') return;
   if (event.target?.closest?.('button, select, input, textarea, summary, a')) return;
-  event.preventDefault();
-  const code = event.code && event.code !== 'Unidentified' ? event.code : event.key;
+  const code = isPrintScreen(event) ? 'PrintScreen' : (event.code && event.code !== 'Unidentified' ? event.code : event.key);
+  if (code !== 'PrintScreen') event.preventDefault();
   if (!code || code === 'Unidentified') return;
   if (previewUntilInput) { previewUntilInput = false; renderSpin(); }
   down.add(code); seen.add(code); maxHeld=Math.max(maxHeld,down.size); lastKey=physicalKeyName(code);
@@ -2374,8 +2393,16 @@ window.addEventListener('keydown',event=>{
   } else renderKeyboard();
 },true);
 window.addEventListener('keyup',event=>{
-  if (!capturing) return;
-  down.delete(event.code && event.code !== 'Unidentified' ? event.code : event.key);
+  if (!capturing || mode !== 'keys') return;
+  const code = isPrintScreen(event) ? 'PrintScreen' : (event.code && event.code !== 'Unidentified' ? event.code : event.key);
+  const wasDown = down.delete(code);
+  if (code === 'PrintScreen' && !wasDown && (event.target === document.body || $('keyboardStage').contains(event.target))) {
+    // Some systems only deliver the release of the screenshot key.
+    seen.add(code);
+    lastKey = physicalKeyName(code);
+    maxHeld = Math.max(maxHeld,1);
+    if (previewUntilInput) { previewUntilInput = false; renderSpin(); }
+  }
   renderKeyboard();
 });
 $('freeTyping').onclick = ()=>{
