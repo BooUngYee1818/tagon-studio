@@ -252,6 +252,51 @@ button[aria-pressed=true], .primary, .entry-login .primary {
 .inspection-result input, .inspection-result select { max-width: 100%; }
 .inspection-result small { color: var(--muted); }
 #inspectionImage { display: block; width: 100%; height: auto; margin: 10px 0; }
+#layoutAtlas {color-scheme:light; width:min(720px,94vw); max-width:94vw; border:0; padding:12px 0; margin:auto; max-height:90dvh; overflow:auto; background:transparent; color:#382715;}
+#layoutAtlas::backdrop {background:#10180fd9;}
+#layoutAtlas[open] {animation: unroll-atlas .55s cubic-bezier(.17,.75,.23,1) both;}
+@keyframes unroll-atlas {from{clip-path:inset(0 0 96% 0);transform:translateY(-10px);}to{clip-path:inset(0);transform:none;}}
+.atlas-scroll {position:relative;margin:0 9px;padding:24px clamp(15px,4vw,32px);border:1px solid #ae8750;background:linear-gradient(90deg,#c9a978,#f4e7c8 5%,#f8eed5 50%,#eee0bf 95%,#c3a373);box-shadow:inset 0 0 22px #91704744;}
+.atlas-scroll::before,.atlas-scroll::after {content:"";position:absolute;left:-8px;right:-8px;height:12px;border:1px solid #916b3f;border-radius:7px;background:linear-gradient(#997143,#edc998 42%,#c09862 73%,#89653d);}
+.atlas-scroll::before {top:-7px;} .atlas-scroll::after {bottom:-7px;}
+.atlas-scroll header {display:flex;align-items:flex-start;gap:12px;justify-content:space-between;}
+#atlasTitle {font:700 clamp(25px,5vw,38px)/1.2 "Batang","바탕",serif;color:#422b18;margin:0 0 8px;}
+.atlas-scroll p {margin:0 0 14px;color:#634b31;}
+#closeAtlas {color:#49341d;background:transparent;border:1px solid #967851;white-space:nowrap;}
+#atlasChoices {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+#atlasChoices button {display:grid;grid-template-columns:68px 1fr;align-items:center;text-align:left;gap:9px;min-height:64px;padding:8px;border:1px solid #ba9d73;background:#faf0d778;color:#3f2e19;border-radius:5px;}
+#atlasChoices button:hover,#atlasChoices button:focus-visible {background:#fff8e6;border-color:#694c2e;}
+#atlasChoices b,#atlasChoices small {display:block;} #atlasChoices small {color:#665033;font-size:.77rem;line-height:1.35;}
+.atlasMini {width:100%;position:relative;background:#7c6b50;border-radius:3px;border:2px solid #7c6b50;box-sizing:content-box;}
+.atlasMini i {position:absolute;background:#e5d6b5;border-radius:.5px;}
+@media(max-width:530px){#atlasChoices{grid-template-columns:1fr;} #atlasChoices button{min-height:53px;grid-template-columns:79px 1fr;}}
+@media(prefers-reduced-motion:reduce){#layoutAtlas[open]{animation:none;}}
+@property --rgb-turn { syntax: '<angle>'; inherits: true; initial-value: 0deg; }
+@keyframes keyboard-rgb { to { --rgb-turn: 360deg; } }
+.keyboard-stage .keyboard {
+  --unit: min(45px, calc(92cqw / var(--deck-w,23)));
+  display: block; padding: calc(var(--unit)*.32); background: linear-gradient(160deg,#535f54,#27342e 64%,#202b26);
+  border: 1px solid #899487; border-radius: calc(var(--unit)*.28);
+}
+.keyboard-deck { position: relative; font-size: var(--unit); width: calc(var(--deck-w)*1em); height: calc(var(--deck-h)*1em); animation: keyboard-rgb 14s linear infinite; }
+.keyboard-stage .keyboard-deck .key {
+  --rgb: hsl(calc(var(--hue) + var(--rgb-turn)) 85% 68%); position:absolute; inset: auto; width:auto; height:auto;
+  border:0; background:var(--rgb); border-radius:calc(var(--unit)*.12); box-shadow:0 1px 3px #141c19;
+}
+.keyboard-deck .keycap {
+  inset: max(1px,calc(var(--unit)*.045)); border:0; border-radius:inherit; border-bottom:calc(var(--unit)*.10) solid #202824;
+  background: linear-gradient(145deg,#465149,#29362f); color:#eff5ea; font:650 clamp(5px,calc(var(--unit)*.27),13px)/1.05 system-ui;
+  display:flex; align-items:center; justify-content:center; gap:.16em; transform:none;
+}
+.keyboard-deck .keycap small {font-size:.78em;color:#cadacb;}
+.keyboard-deck .key.modifier .keycap{background:linear-gradient(145deg,#566458,#364138);}
+.keyboard-stage .keyboard-deck .key.seen { background:#789347; }
+.keyboard-stage .keyboard-deck .key.down { background:#dcff9f; outline:2px solid #ecffc1; z-index:1; }
+.keyboard-deck .key.seen::before {background:#173321;opacity:1;}
+.keyboard-stage[data-spin=true] .keyboard[data-wide=true] { animation:wide-board-turn 10s ease-in-out infinite alternate; }
+@keyframes wide-board-turn { from {transform:rotateX(18deg) rotateZ(-3deg);} to {transform:rotateX(26deg) rotateZ(3deg);} }
+@media(prefers-reduced-motion:reduce){.keyboard-deck,.keyboard-stage[data-spin=true] .keyboard[data-wide=true]{animation:none;}}
+#layoutEditor { margin: 12px 0; } #layoutEditor textarea {display:block;width:100%;margin:.5em 0;min-height:6em;font: .85em/1.5 monospace;} #layoutEditor .controls { margin-top:.5em; }
 #probePad { border: 2px solid var(--accent); border-radius: 9px; padding: 12px; }
 #probeHistory { padding-inline-start: 1.5em; }
 #repairPanel { margin-top: 12px; }
@@ -382,15 +427,32 @@ button[aria-pressed=true], .primary, .entry-login .primary {
 <section class="panel" id="keys" hidden>
 <h2>키보드 검사</h2>
 <div class="controls">
-<label>배열 <select id="layout"><option value="unknown">배열을 모르겠어요</option><option value="full">104키 풀배열</option><option value="108">108키 풀배열</option><option value="tkl">텐키리스</option><option value="75">75%</option><option value="65">65%</option><option value="60">60%</option><option value="96">96% · 1800</option><option value="40">40% 미니 · 분할 · 기타</option></select></label>
+<label>배열 <select id="layout"><option value="108">108키 풀배열</option><option value="106">106키 · 한/영·한자</option><option value="full" selected>104키 풀배열</option><option value="101">101키 · 클래식</option><option value="1800">1800 · 분리형 편집 키</option><option value="96">95~96%급 · 압축 풀배열</option><option value="southpaw">왼쪽 숫자패드 · 96%</option><option value="tkl">80% · 텐키리스</option><option value="75">75% · F열과 방향키</option><option value="laptop">노트북 · 소형</option><option value="frl">70% · F열 없는 텐키리스</option><option value="alice">앨리스형 · 양쪽이 기울어진 배열</option><option value="split">분리형 · 좌우 두 조각</option><option value="65">65% · 방향키</option><option value="60">60% · 미니</option><option value="ortho5">직교형 · 숫자열 포함 5행</option><option value="ortho">직교형 · 4행</option><option value="40">40% · 미니</option><option value="pad">독립 숫자패드 · 17키</option><option value="custom" disabled>내가 저장한 배열</option><option value="unknown">내 배열을 모르겠어 · 도감 열기</option></select></label>
+<button type="button" id="showAtlas">내 배열을 모르겠어</button>
 <label>키 형태 <select id="shape"><option value="ansi">ANSI · 한글 표기</option><option value="iso">ISO</option><option value="jis">JIS</option><option value="mac">Mac ANSI</option></select></label>
 <button id="capture" class="primary" aria-pressed="false">검사 시작</button><button id="clearKeys">초기화</button>
 </div>
+<dialog id="layoutAtlas" aria-labelledby="atlasTitle">
+  <div class="atlas-scroll">
+    <header><div><h2 id="atlasTitle">키보드 배열 도감</h2><p>오른쪽 숫자패드, 맨 위 F1~F12, 방향키 순서로 살펴봐. 닮은 그림을 누르면 그 배열로 검사해.</p></div><button type="button" id="closeAtlas" aria-label="도감 닫기" autofocus>닫기</button></header>
+    <div id="atlasChoices"></div>
+  </div>
+</dialog>
+<details id="layoutEditor"><summary>내 키보드와 배열이 다를 때</summary>
+  <label for="customRows">키보드의 각 줄을 위에서부터 적어 줘. 한 줄 안에서 키는 띄어쓰기로 구분해.</label>
+  <textarea id="customRows" rows="6" spellcheck="false" aria-describedby="customRowsHint"></textarea>
+  <small id="customRowsHint">예: KeyQ KeyW KeyE. 넓은 키는 Space:6.25, 빈자리는 _:1, 세로 두 칸은 NumpadEnter:1x2로 적어. 작동하지 않는 키도 목록에 넣을 수 있어.</small>
+  <div class="controls"><button type="button" id="applyCustom">내 배열로 검사</button><button type="button" id="useCurrentLayout">현재 배열 불러오기</button></div>
+  <output id="layoutNotice" role="status"></output>
+</details>
 <div class="stats"><span id="coverage"></span><span id="rollover"></span><span id="lastKey"></span></div>
 <div class="keyboard-stage" id="keyboardStage" tabindex="0" aria-label="키보드 입력 검사. Esc로 종료"><div class="keyboard" id="keyboard" aria-hidden="true"></div></div>
 <div class="controls"><button id="spin" aria-pressed="true">미리보기 회전 켜짐</button><small>키캡이 사라지고 초록 자리가 남으면 입력 확인 완료.</small></div>
 <output id="extraKeys"></output>
 <div class="inspection-result">
+  <p>가진 배열을 고르고 각 키를 한 번씩 눌러 봐. Esc는 마지막에 눌러. 검사를 마치면 화면 배열에서 입력이 잡히지 않은 키가 문의 문구에 들어가.</p>
+  <div class="controls"><button type="button" id="finishFullScan" class="primary">전체 검사 마치고 문의 문구 보기</button><button type="button" id="chooseKeyboardUSB" hidden>USB 키보드 확인 (선택)</button></div>
+  <small id="usbStatus" role="status"></small>
   <div class="controls">
     <button type="button" id="saveInspectionCard" class="primary" disabled>결과 이미지 저장</button>
   </div>
@@ -424,6 +486,7 @@ button[aria-pressed=true], .primary, .entry-login .primary {
 </div>
 <details><summary>내 키보드 배열 찾기 · 검사 설명서</summary>
 <dl><dt>풀배열</dt><dd>오른쪽에 숫자패드가 있고 방향키와 탐색 키가 별도 구역에 있어.</dd><dt>96% · 1800</dt><dd>숫자패드는 있지만 오른쪽 키들이 촘촘하게 붙어 있어.</dd><dt>텐키리스</dt><dd>숫자패드가 없고 방향키와 탐색 키가 떨어져 있어.</dd><dt>75%</dt><dd>숫자패드 없이 F열과 방향키가 본체에 촘촘히 붙어 있어.</dd><dt>65%</dt><dd>맨 위 F열이 없고 방향키가 있어.</dd><dt>60%</dt><dd>F열과 별도 방향키가 없고 조합 키로 쓰는 경우가 많아.</dd><dt>40% · 분할 · 기타</dt><dd>키 배치가 특이하면 이 옵션을 골라 실제로 입력된 키를 확인해.</dd><dt>ANSI · ISO · JIS</dt><dd>ANSI는 가로형 Enter, ISO는 두 줄 높이 Enter가 일반적이야. JIS는 스페이스바 주변에 일본어 변환 키가 있어.</dd></dl>
+<p>배열 그림은 대표 예시야. 모델마다 키 위치가 다르면 ‘내 키보드와 배열이 다를 때’에서 줄별로 맞춰. 노트북·분리형의 Fn 조합은 운영체제에 전달되는 키를 기준으로 검사해.</p>
 <p>검사를 시작하고 키를 하나씩 눌러봐. 입력된 키는 키캡이 사라지고 초록색 자리가 남아. Esc를 누르면 입력을 기록하고 검사에서 나가. 초기화를 누르면 키캡이 돌아와.</p>
 <p>배열 그림은 대표 예시야. 목록에 없는 키도 브라우저에 들어오면 별도로 기록돼. Fn, 한/영, 일부 미디어 키와 시스템 단축키는 브라우저에서 확인하기 어려울 수 있어.</p>
 </details>
@@ -727,13 +790,13 @@ let capturing = false, previewUntilInput = false, spin = true, maxHeld = 0, last
 const down = new Set(), seen = new Set();
 const keyNodes = new Map();
 let drawnLayout = '';
-const names = {Escape:'Esc', Backquote:'` ~', Minus:'- _', Equal:'= +', Backspace:'⌫', Tab:'Tab', BracketLeft:'[ {', BracketRight:'] }', Backslash:'\\ |', CapsLock:'Caps', Semicolon:'; :', Quote:"' \"", Enter:'Enter', ShiftLeft:'Shift', ShiftRight:'Shift', ControlLeft:'Ctrl', ControlRight:'Ctrl', MetaLeft:'Win', MetaRight:'Win', AltLeft:'Alt', AltRight:'Alt', ContextMenu:'Menu', Space:'Space', ArrowLeft:'←', ArrowDown:'↓', ArrowRight:'→', ArrowUp:'↑', Delete:'Del', Insert:'Ins', PageUp:'PgUp', PageDown:'PgDn', PrintScreen:'PrtSc', ScrollLock:'ScrLk', IntlBackslash:'< >', IntlRo:'ろ', IntlYen:'¥', NonConvert:'無変換', Convert:'変換', KanaMode:'かな', NumpadDivide:'/', NumpadMultiply:'*', NumpadAdd:'+', NumpadSubtract:'−', NumpadDecimal:'.', NumpadEnter:'Enter'};
+const names = {Lang1:'한/영',Lang2:'한자',NumLock:'Num',Escape:'Esc', Backquote:'` ~', Minus:'- _', Equal:'= +', Backspace:'⌫', Tab:'Tab', BracketLeft:'[ {', BracketRight:'] }', Backslash:'\\ |', CapsLock:'Caps', Semicolon:'; :', Quote:"' \"", Enter:'Enter', ShiftLeft:'Shift', ShiftRight:'Shift', ControlLeft:'Ctrl', ControlRight:'Ctrl', MetaLeft:'Win', MetaRight:'Win', AltLeft:'Alt', AltRight:'Alt', ContextMenu:'Menu', Space:'Space', ArrowLeft:'←', ArrowDown:'↓', ArrowRight:'→', ArrowUp:'↑', Delete:'Del', Insert:'Ins', PageUp:'PgUp', PageDown:'PgDn', PrintScreen:'PrtSc', ScrollLock:'ScrLk', IntlBackslash:'< >', IntlRo:'ろ', IntlYen:'¥', NonConvert:'無変換', Convert:'変換', KanaMode:'かな', NumpadDivide:'/', NumpadMultiply:'*', NumpadAdd:'+', NumpadSubtract:'−', NumpadDecimal:'.', NumpadEnter:'Enter'};
 const row = codes => codes.split(' ');
 const letters = keys => [...keys].map(key => 'Key'+key);
 const numbers = [...'1234567890'].map(key => 'Digit'+key);
 const numpad = row('NumLock NumpadDivide NumpadMultiply NumpadSubtract Numpad7 Numpad8 Numpad9 NumpadAdd Numpad4 Numpad5 Numpad6 Numpad1 Numpad2 Numpad3 NumpadEnter Numpad0 NumpadDecimal');
-function keyRows() {
-  const layout = ui.layout.value, shape = ui.shape.value;
+function stockRows(type,shape) {
+  const layout=({frl:'tkl',alice:'65',split:'65',laptop:'75','1800':'96','101':'full','106':'full',southpaw:'96'})[type] || type;
   if (layout === '40') return [
     ['Escape',...letters('QWERTYUIOP'),'Backspace'],
     ['Tab',...letters('ASDFGHJKL'),'Enter'],
@@ -748,7 +811,10 @@ function keyRows() {
     ['ShiftLeft',...letters('ZXCVBNM'),...row('Comma Period Slash ShiftRight')],
     row('ControlLeft MetaLeft AltLeft Space AltRight MetaRight ContextMenu ControlRight')
   ];
-  if (shape === 'iso') grid[3].splice(1,0,'IntlBackslash');
+  if (shape === 'iso') {
+    grid[3].splice(1,0,'IntlBackslash');
+    grid[1].pop(); grid[2].splice(-1,0,'Backslash');
+  }
   if (shape === 'jis') {
     grid[0].splice(-1,0,'IntlYen');
     grid[3].splice(-1,0,'IntlRo');
@@ -777,23 +843,212 @@ function keyRows() {
   if (layout === '108') top.push(...row('AudioVolumeMute AudioVolumeDown AudioVolumeUp MediaPlayPause'));
   if (['60','65'].includes(layout)) grid[0][0] = 'Escape';
   else grid.unshift(top);
+  if (type==='101') grid[grid.length-1]=grid[grid.length-1].filter(c=>!['MetaLeft','MetaRight','ContextMenu'].includes(c));
+  if (type==='106') {
+    const last=grid[grid.length-1];last.splice(last.indexOf('Space'),1,'Lang2','Space','Lang1');
+  }
+  if(type==='laptop'){
+    for(const r of grid) for(const c of ['Delete','PageUp','PageDown','ContextMenu','MetaRight']){
+      const i=r.indexOf(c);if(i>=0) r.splice(i,1);
+    }
+    grid[0].push('Delete');
+  }
+  if (type==='frl') {grid.shift();grid[0][0]='Escape';}
   return grid;
 }
-function inspectionKeyWidth(code) {
-  if (code === 'Space') return 4.25;
-  return ['Backspace','Enter','ShiftLeft','ShiftRight','Tab','CapsLock'].includes(code) ? 1.48 : 1;
+const koreanLegends = Object.fromEntries([...'QWERTYUIOPASDFGHJKLZXCVBNM'].map((ch,i)=>['Key'+ch,[...'ㅂㅈㄷㄱㅅㅛㅕㅑㅐㅔㅁㄴㅇㄹㅎㅗㅓㅏㅣㅋㅌㅊㅍㅠㅜㅡ'][i]]));
+const padGrid = [
+  ['NumLock','NumpadDivide','NumpadMultiply','NumpadSubtract'],
+  ['Numpad7','Numpad8','Numpad9','NumpadAdd'],
+  ['Numpad4','Numpad5','Numpad6'],
+  ['Numpad1','Numpad2','Numpad3','NumpadEnter'],
+  ['Numpad0',null,'NumpadDecimal']
+];
+const navGrid = [
+  ['PrintScreen','ScrollLock','Pause'],['Insert','Home','PageUp'],['Delete','End','PageDown'],[],
+  [null,'ArrowUp'],['ArrowLeft','ArrowDown','ArrowRight']
+];
+const navCodes = new Set(navGrid.flat().filter(Boolean));
+let cachedDeck = null;
+let customLayout = load('tagon-custom-layout-v1','');
+function parseCustom(text) {
+  if (typeof text !== 'string' || text.length>5000) throw Error('배열 내용이 너무 길어.');
+  const lines = text.trim().split(/\r?\n/);
+  if (lines.length>14) throw Error('14줄까지 넣을 수 있어.');
+  const keys = [];
+  lines.forEach((line,y)=>{
+    let x=0;
+    for (const token of line.trim().split(/\s+/).filter(Boolean)) {
+      const match=/^([A-Za-z][A-Za-z0-9]{0,35}|_)(?::(\d+(?:\.\d+)?)(?:x(\d+))?)?$/.exec(token);
+      if (!match) throw Error((y+1)+'번째 줄의 '+token+' 표기를 확인해.');
+      const [,code,width,height]=match, w=Number(width||1),h=Number(height||1);
+      if (w<0.1 || w>15 || h<1 || h>3 || x+w>38) throw Error((y+1)+'번째 줄의 키 크기를 확인해.');
+      if (code !== '_') {
+        if (keys.some(k=>k.y<y && k.y+k.h>y && x<k.x+k.w-.001 && x+w>k.x+.001)) throw Error((y+1)+'번째 줄에서 세로 키가 겹쳐. 빈자리를 넣어 줘.');
+        keys.push({code,x,y,w,h});
+      }
+      x=Math.round((x+w)*100)/100;
+    }
+  });
+  if (!keys.length) throw Error('키를 하나 이상 넣어 줘.');
+  return keys;
 }
+function mainKeyWidth(code,layout,shape) {
+  const compact=['65','75','96','1800','laptop','alice','split'].includes(layout);
+  if (layout==='40') return code==='Space'?3:1;
+  if (code==='Backspace') return 2;
+  if (code==='Tab' || code==='Backslash') return shape==='iso' && code==='Backslash'?1:1.5;
+  if (code==='CapsLock') return 1.75;
+  if (code==='Enter') return shape==='iso'?1.25:2.25;
+  if (code==='ShiftLeft') return shape==='ansi'||shape==='mac'?2.25:1.25;
+  if (code==='ShiftRight') return compact ? 1.75 : shape==='jis'?1.75:2.75;
+  if (code==='Space') return shape==='jis'?3.5:layout==='101'?7:layout==='106'?4.25:layout==='laptop'?5:6.25;
+  return /^(Control|Alt|Meta)(Left|Right)$|^ContextMenu$/.test(code)?1.25:1;
+}
+function makeDeck(layout,shape) {
+  const keys=[];
+  const add=(code,x,y,w=1,h=1,angle=0)=>{if (code) keys.push({code,x,y,w,h,angle});};
+  const withPad=['unknown','full','106','101','108','96','1800','southpaw','pad'].includes(layout);
+  const separateNav=['unknown','full','106','101','108','tkl','frl'].includes(layout);
+  const topRow=!['40','60','65','frl','split','alice','pad','ortho'].includes(layout);
+  let padX=0;
+  if(layout==='custom') keys.push(...parseCustom(customLayout));
+  else if(layout==='ortho' || layout==='ortho5') {
+    const grid=[['Tab',...letters('QWERTYUIOP'),'Backspace'],['Escape',...letters('ASDFGHJKL'), 'Semicolon','Quote'],['ShiftLeft',...letters('ZXCVBNM'),'Comma','Period','Slash','Enter'],row('ControlLeft MetaLeft AltLeft CapsLock Space ArrowLeft ArrowDown ArrowUp ArrowRight')];
+    if(layout==='ortho5') grid.unshift(['Backquote',...numbers,'Delete']);
+    grid.forEach((r,y)=>{let x=0;for(const code of r){const w=code==='Space'?2:1;add(code,x,y,w);x+=w;}});
+  } else if(layout!=='pad') {
+    const rows=stockRows(layout,shape);
+    rows.forEach((codes,index)=>{
+      const top = index===0 && topRow;
+      const y = index + (topRow && index>0 ? .35 : 0);
+      let x=0;
+      const main=codes.filter(code=>!numpad.includes(code) && !(separateNav && navCodes.has(code)) && !(layout==='1800' && ['Delete','PageUp','PageDown'].includes(code)) && !(/^(AudioVolume|MediaPlay)/.test(code) && layout==='108'));
+      main.forEach((code,i)=>{
+        if (top && separateNav && (code==='F1'||code==='F5'||code==='F9')) x+=code==='F1'?1:.5;
+        const divided=layout==='split' || layout==='alice';
+        if(divided && ['Digit7','KeyY','KeyH','KeyN'].includes(code)){
+          x+=layout==='split'?2.35:1.25;
+          if(layout==='alice' && code==='KeyN'){add('KeyB',x,y,1,1,6); x++;}
+        }
+        if(divided && code==='Space'){
+          add(code,x,y,2.75);x+=2.75+(layout==='split'?2.35:1.25);
+          add(code,x,y,2.25);x+=2.25;return;
+        }
+        const w=top?1:mainKeyWidth(code,layout,shape);
+        const half=i<Math.ceil(main.length/2)?-1:1;
+        add(code,x,y+(layout==='alice'?Math.abs(i-main.length/2)*.035:0),w,1,layout==='alice'?half*6:0);
+        x+=w;
+      });
+    });
+    const bodyWidth=Math.max(...keys.map(k=>k.x+k.w));
+    let right=bodyWidth;
+    if (separateNav) {
+      navGrid.forEach((r,ri)=>{
+        if (!topRow && ri===0) return;
+        r.forEach((code,col)=>add(code,bodyWidth+.35+col,topRow?ri+(ri? .35:0):ri-1));
+      });
+      right+=3.35;
+    }
+    padX=right+(layout==='96'?.14:layout==='1800'?.55:.45);
+  }
+  if (withPad) {
+    if(layout==='southpaw'){for(const k of keys) k.x+=4.4;padX=0;}
+    const y0=layout==='pad'?0:1.35;
+    padGrid.forEach((r,ri)=>r.forEach((code,ci)=>{
+      const narrow=code==='Numpad0' && layout==='96';
+      add(code,padX+ci+(narrow?1:0),y0+ri,code==='Numpad0'&&!narrow?2:1,['NumpadAdd','NumpadEnter'].includes(code)?2:1);
+    }));
+    if (layout==='1800') row('Insert Delete PageUp PageDown').forEach((c,i)=>add(c,padX+i,0));
+    if (layout==='108') row('AudioVolumeMute AudioVolumeDown AudioVolumeUp MediaPlayPause').forEach((c,i)=>add(c,padX+i,0));
+  }
+  return {keys,width:Math.max(...keys.map(k=>k.x+k.w)),height:Math.max(...keys.map(k=>k.y+k.h))};
+}
+function keyboardDeck(){
+  const id=ui.layout.value+'/'+ui.shape.value;
+  if (cachedDeck?.id!==id) cachedDeck={id,...makeDeck(ui.layout.value,ui.shape.value)};
+  return cachedDeck;
+}
+function expectedCodes() { return [...new Set(keyboardDeck().keys.map(k=>k.code))]; }
+function layoutAsText() {
+  const keys=keyboardDeck().keys;
+  const rows=[];
+  for(const k of keys){const n=Math.round(k.y);(rows[n]??=[]).push(k);}
+  return Array.from({length:rows.length},(_,i)=>{
+    let x=0;const tokens=[];
+    for(const k of (rows[i]||[]).sort((a,b)=>a.x-b.x)){
+      const gap=Math.round((k.x-x)*100)/100;
+      if(gap>=.1) tokens.push('_:'+gap);
+      tokens.push(k.code+(k.w!==1||k.h!==1?':'+k.w+(k.h!==1?'x'+k.h:''):''));
+      x=k.x+k.w;
+    }
+    return tokens.join(' ');
+  }).join('\n');
+}
+const atlasHints={
+  '108':'오른쪽 숫자패드 위에 키 네 개가 더 있어.', '106':'스페이스바 양옆에 한자와 한/영 키가 있어.',
+  full:'숫자패드와 가운데 편집 키가 서로 떨어져 있어.', '101':'풀배열에 윈도우 키가 없는 형태야.',
+  '1800':'숫자패드 위에 편집 키가 있고 방향키는 아래에 있어.', '96':'숫자패드가 글자 키 바로 옆에 붙어 있어.',
+  southpaw:'숫자패드가 글자 키 왼쪽에 있어.',tkl:'숫자패드가 빠지고 편집 키와 방향키가 남아.',
+  '75':'F열과 방향키가 글자 키 가까이에 붙어 있어.',laptop:'노트북에서 볼 수 있는 짧은 편집 키 열이야.',
+  frl:'F열은 없고 편집 키 묶음이 떨어져 있어.',alice:'가운데가 벌어지고 글자 키가 양쪽으로 기울어져 있어.',
+  split:'왼손과 오른손이 서로 다른 판을 써.', '65':'F열 없이 오른쪽 아래에 방향키가 있어.',
+  '60':'글자 키 중심이고 F열과 독립 방향키가 없어.',ortho5:'숫자열까지 다섯 줄이 격자처럼 정렬돼.',
+  ortho:'네 줄의 키가 위아래 일직선으로 놓여 있어.', '40':'숫자열도 줄여서 글자 키가 네 줄 정도 남아.',
+  pad:'숫자 키 부분만 따로 쓰는 장치야.'
+};
+function openAtlas(){
+  capture(false);
+  const area=$('atlasChoices');
+  if(area.dataset.shape!==ui.shape.value){
+    const buttons=[];
+    for(const opt of ui.layout.options){
+      if(!atlasHints[opt.value]) continue;
+      const deck=makeDeck(opt.value,ui.shape.value), button=document.createElement('button');
+      button.type='button';button.dataset.layout=opt.value;
+      const mini=document.createElement('span');mini.className='atlasMini';mini.setAttribute('aria-hidden','true');
+      mini.style.width=Math.min(100,deck.width*5)+'%';mini.style.aspectRatio=deck.width+'/'+deck.height;
+      for(const k of deck.keys){
+        const dot=document.createElement('i');Object.assign(dot.style,{left:(k.x/deck.width*100)+'%',top:(k.y/deck.height*100)+'%',width:((k.w-.12)/deck.width*100)+'%',height:((k.h-.14)/deck.height*100)+'%'});
+        mini.append(dot);
+      }
+      const copy=document.createElement('span'), title=document.createElement('b'), hint=document.createElement('small');
+      title.textContent=opt.textContent;hint.textContent=atlasHints[opt.value];copy.append(title,hint);button.append(mini,copy);buttons.push(button);
+    }
+    area.replaceChildren(...buttons);area.dataset.shape=ui.shape.value;
+  }
+  if(!$('layoutAtlas').open) $('layoutAtlas').showModal();
+}
+$('showAtlas').onclick=openAtlas;
+$('closeAtlas').onclick=()=>$('layoutAtlas').close();
+$('atlasChoices').onclick=event=>{
+  const choice=event.target.closest('button[data-layout]');if(!choice) return;
+  $('layoutAtlas').close();ui.layout.value=choice.dataset.layout;ui.layout.onchange();capture(true,true);
+};
 
+function loadEditor() { $('customRows').value=layoutAsText(); $('layoutNotice').textContent=''; }
+$('useCurrentLayout').onclick=loadEditor;
+$('layoutEditor').addEventListener('toggle',()=>{if($('layoutEditor').open && !$('customRows').value) loadEditor();});
+const customOption=ui.layout.querySelector('option[value="custom"]');
+try {parseCustom(customLayout); customOption.disabled=false;} catch {customLayout='';}
+$('applyCustom').onclick=()=>{
+  const text=$('customRows').value.trim();
+  try {parseCustom(text);} catch(err){$('layoutNotice').textContent=err.message;return;}
+  customLayout=text; cachedDeck=null; drawnLayout='';customOption.disabled=false;ui.layout.value='custom';
+  ui.layout.onchange();const saved=save('tagon-custom-layout-v1',text);
+  $('layoutNotice').textContent=saved?'내 배열을 이 브라우저에 저장했어.':'이번 검사에 내 배열을 적용했어.';
+};
 function inspectionLayoutLabel() {
   const layout = ui.layout.value === 'unknown' ? '배열 미지정' : ui.layout.selectedOptions[0].textContent;
   return layout + ' · ' + ui.shape.selectedOptions[0].textContent;
 }
 
 function drawInspectionCard() {
-  const rows = keyRows();
-  const width = 1440, margin = 54, inset = 24, gap = 8, keyHeight = 53;
+  const deck = keyboardDeck();
+  const width = 1440, margin = 54, inset = 24;
+  const unit = Math.min(74,(width-2*margin-2*inset)/deck.width);
   const boardTop = 211, boardWidth = width - margin * 2;
-  const boardHeight = 2 * inset + rows.length * keyHeight + (rows.length - 1) * gap;
+  const boardHeight = 2 * inset + Math.ceil(deck.height*unit);
   const boardBottom = boardTop + boardHeight;
   const canvas = document.createElement('canvas');
   canvas.width = width;
@@ -833,23 +1088,17 @@ function drawInspectionCard() {
   type('최대 동시 입력',1140,106,20,muted);
   type(maxHeld+'키',1140,164,46,ink,750);
   box(margin,boardTop,boardWidth,boardHeight,20,'#19231d');
-  const usable = boardWidth-2*inset;
-  const unit = Math.min(78,...rows.map(codes=>(usable-gap*(codes.length-1))/codes.reduce((total,code)=>total+inspectionKeyWidth(code),0)));
-  rows.forEach((codes,index)=>{
-    let x = margin+inset;
-    const y = boardTop+inset+index*(keyHeight+gap);
-    for (const code of codes) {
-      const w = inspectionKeyWidth(code)*unit, hit = seen.has(code);
-      box(x,y,w,keyHeight,8,hit ? green : unchecked);
-      type(keyName(code),x+w/2,y+34,18,hit ? '#1f321e' : '#e3e8d8',650,'center',w-5);
-      x += w+gap;
-    }
-  });
+  for(const k of deck.keys){
+    const x=margin+inset+k.x*unit,y=boardTop+inset+k.y*unit;
+    const w=(k.w-.065)*unit,h=(k.h-.085)*unit,hit=seen.has(k.code);
+    box(x,y,w,h,5,hit?green:unchecked);
+    type(keyName(k.code),x+w/2,y+h/2+6,17,hit?'#1f321e':'#e3e8d8',650,'center',w-4);
+  }
   box(margin,boardBottom+30,18,18,4,green);
   type('입력 확인',margin+28,boardBottom+46,21,ink);
   box(margin+160,boardBottom+30,18,18,4,unchecked);
   type('미확인',margin+188,boardBottom+46,21,muted);
-  const mapped = new Set(rows.flat());
+  const mapped = new Set(deck.keys.map(k=>k.code));
   const extra = [...seen].filter(code=>!mapped.has(code));
   if (extra.length) type('배열 밖에서 확인 '+extra.length+'개 · '+extra.map(keyName).join(' · '),width-margin,boardBottom+46,20,muted,500,'right',810);
   box(margin,boardBottom+72,boardWidth,1,0,'#53614d');
@@ -860,7 +1109,7 @@ function drawInspectionCard() {
 }
 
 $('saveInspectionCard').onclick = ()=>{
-  if (!seen.size && !probeResults.size) return;
+  if (!seen.size && !probeResults.size && !fullScanComplete) return;
   const status = $('inspectionCardStatus');
   try {
     const png = drawInspectionCard().toDataURL('image/png');
@@ -877,16 +1126,19 @@ $('saveInspectionCard').onclick = ()=>{
 const probeResults = new Map();
 let activeProbe = null;
 let previousRepairDraft = '';
+let previousRepairFacts = new Map();
 function physicalKeyName(code) {
   if (!code) return '';
   const name = keyName(code);
+  if(koreanLegends[code]) return koreanLegends[code]+'('+name+')';
+  if(/^Digit\d$/.test(code)) return '윗줄 '+name;
   if (code.startsWith('Numpad')) return '숫자패드 '+name;
   if (/^(Shift|Control|Alt|Meta)(Left|Right)$/.test(code)) return (code.endsWith('Left') ? '왼쪽 ' : '오른쪽 ')+name;
   return name === ' ' ? 'Space' : name;
 }
 function populateProbeKeys() {
   const select = $('probeKey'), previous = select.value;
-  const codes = [...new Set(keyRows().flat())];
+  const codes = expectedCodes();
   select.replaceChildren(...codes.map(code => new Option(physicalKeyName(code),code)));
   select.value = codes.includes(previous) ? previous : 'Space';
 }
@@ -946,7 +1198,7 @@ probePad.addEventListener('keydown',event=>{
   lastKey = physicalKeyName(code);
   renderKeyboard();
 });
-probePad.addEventListener('keyup',event=>{ if (activeProbe) activeProbe.held.delete(event.code); });
+probePad.addEventListener('keyup',event=>{ if (activeProbe) {activeProbe.held.delete(event.code); renderKeyboard();} });
 probePad.addEventListener('blur',()=>{ if (activeProbe) activeProbe.held.clear(); });
 document.addEventListener('focusin',event=>{
   if (activeProbe && !$('probeLive').contains(event.target)) stopProbe('검사 영역을 벗어났어. 준비되면 다시 시작해.');
@@ -955,47 +1207,89 @@ $('probeCancel').onclick = ()=>{ stopProbe('검사를 취소했어.'); $('probeS
 $('probeFinish').onclick = ()=>{
   const test = activeProbe;
   if (!test) return;
-  const previousTest = probeResults.get(test.code);
   probeResults.delete(test.code);
   probeResults.set(test.code,test);
   stopProbe(probeLine(test));
   updateProbeHistory();
   $('repairPanel').open = true;
-  updateRepairDraft(test,previousTest);
+  updateRepairDraft();
   renderKeyboard();
   $('repairPanel').querySelector('summary').focus();
 };
-function updateRepairDraft(test,previousTest) {
-  const field = $('repairMessage');
-  const draft = seen.size || probeResults.size ? [
-    '안녕하세요. 키보드 점검을 문의드립니다.',
-    '타건실 검사 기록: '+inspectionLayoutLabel()+' / 입력 확인 '+seen.size+'개 / 최대 동시 입력 '+maxHeld+'키',
-    ...Array.from(probeResults.values(),probeLine),
-    '점검이나 수리 접수 방법을 알려 주실 수 있을까요?'
-  ].join('\n') : '';
-  let next = field.value;
-  if (next === previousRepairDraft) {
-    next = draft;
-  } else if (test || draft !== previousRepairDraft) {
-    const lines = next ? next.split('\n') : [];
-    const oldSummary = previousRepairDraft.split('\n')[1];
-    const summaryIndex = lines.indexOf(oldSummary);
-    if (draft && summaryIndex >= 0) lines[summaryIndex] = draft.split('\n')[1];
-    if (test) {
-      const oldIndex = previousTest ? lines.indexOf(probeLine(previousTest)) : -1;
-      if (oldIndex >= 0) lines[oldIndex] = probeLine(test);
-      else lines.push(probeLine(test));
-    }
-    next = lines.join('\n');
-  }
-  previousRepairDraft = draft;
-  if (field.value !== next) {
-    field.value = next;
-    $('repairStatus').textContent = '';
-  }
-  $('copyRepair').disabled = !field.value.trim();
+let fullScanComplete=false;
+let keyboardDevice=null, deviceRevision=0;
+const usbKeyboardFilter={classCode:3,subclassCode:1,protocolCode:1};
+function keyboardUSB(device){
+  return (device.configurations||[]).some(c=>c.interfaces.some(i=>i.alternates.some(a=>a.interfaceClass===3 && a.interfaceSubclass===1 && a.interfaceProtocol===1)));
 }
-$('repairPanel').addEventListener('toggle',()=>{ if ($('repairPanel').open) updateRepairDraft(); });
+function manufacturerLabel(){
+  const name=keyboardDevice?.manufacturerName?.replace(/[\r\n\t]/g,' ').trim().slice(0,80);
+  return name && !/^(generic|unknown|keyboard|manufacturer|usb)$/i.test(name)?name+' (USB 제조사 표기)':'자동 확인 안 됨';
+}
+async function readKnownKeyboard(){
+  const rev=++deviceRevision;
+  try {
+    const devices=(await navigator.usb.getDevices()).filter(keyboardUSB);
+    if(rev!==deviceRevision) return;
+    if (!devices.includes(keyboardDevice)) keyboardDevice=devices.length===1?devices[0]:null;
+    if ($('repairPanel').open) updateRepairDraft();
+  } catch { /* USB access is optional for inspection. */ }
+}
+if (navigator.usb) {
+  $('chooseKeyboardUSB').hidden=false;
+  navigator.usb.addEventListener('connect',readKnownKeyboard);
+  navigator.usb.addEventListener('disconnect',readKnownKeyboard);
+  $('chooseKeyboardUSB').onclick=async()=>{
+    const rev=++deviceRevision;
+    try {
+      const d=await navigator.usb.requestDevice({filters:[usbKeyboardFilter]});
+      if (rev!==deviceRevision) return;
+      keyboardDevice=d;
+      $('usbStatus').textContent='브랜드: '+manufacturerLabel();
+      if ($('repairPanel').open) updateRepairDraft();
+    } catch {
+      $('usbStatus').textContent='기기 정보 없이도 검사를 계속할 수 있어.';
+    }
+  };
+}
+function missingLine(){
+  if (!fullScanComplete) return '';
+  const codes=expectedCodes().filter(code=>!seen.has(code));
+  return '배열에서 입력 미확인: '+(codes.length?codes.map(physicalKeyName).join(', ')+' ('+codes.length+'개)':'없음');
+}
+$('finishFullScan').onclick=()=>{
+  stopProbe('');fullScanComplete=true;
+  $('repairPanel').open=true;capture(false);
+  updateRepairDraft();
+  $('repairMessage').focus();
+};
+function updateRepairDraft() {
+  const field=$('repairMessage');
+  const facts=new Map();
+  facts.set('brand','브랜드: '+manufacturerLabel());
+  if(seen.size || probeResults.size || fullScanComplete) facts.set('summary','타건실 검사 기록: '+inspectionLayoutLabel()+' / 입력 확인 '+seen.size+'개 / 최대 동시 입력 '+maxHeld+'키');
+  if(fullScanComplete) facts.set('missing',missingLine());
+  for(const [code,test] of probeResults) facts.set(code,probeLine(test));
+  const draft=['안녕하세요. 키보드 점검을 문의드립니다.',...facts.values(),'점검이나 수리 접수 방법을 알려 주실 수 있을까요?'].join('\n');
+  let next=field.value;
+  if(next===previousRepairDraft) next=draft;
+  else {
+    const lines=next?next.split('\n'):[];
+    for(const [id,old] of previousRepairFacts){
+      const pos=lines.indexOf(old);
+      if(pos<0) continue;
+      if(facts.has(id)) lines[pos]=facts.get(id); else lines.splice(pos,1);
+    }
+    for(const [id,line] of facts) if(!previousRepairFacts.has(id)) lines.push(line);
+    next=lines.join('\n');
+  }
+  previousRepairFacts=facts; previousRepairDraft=draft;
+  if(field.value!==next){field.value=next;$('repairStatus').textContent='';}
+  $('copyRepair').disabled=!field.value.trim();
+}
+$('repairPanel').addEventListener('toggle',()=>{
+  if($('repairPanel').open){ updateRepairDraft(); if(navigator.usb) readKnownKeyboard(); }
+});
 $('repairMessage').addEventListener('input',()=>{
   $('repairStatus').textContent = '';
   $('copyRepair').disabled = !$('repairMessage').value.trim();
@@ -1022,33 +1316,35 @@ function keyName(code) {
   return names[code] ?? code.replace(/^(Key|Digit|Numpad)/,'');
 }
 function renderKeyboard() {
-  const rows = keyRows(), expected = new Set(rows.flat());
+  const expected = new Set(expectedCodes());
   const layout = ui.layout.value + '/' + ui.shape.value;
   if (drawnLayout !== layout) {
     drawnLayout = layout;
     populateProbeKeys();
     keyNodes.clear();
-    ui.keyboard.replaceChildren(...rows.map(codes => {
-      const group = document.createElement('div');
-      group.className = 'key-row';
-      for (const code of codes) {
-        const key = document.createElement('span'), cap = document.createElement('span');
-        const width = inspectionKeyWidth(code);
-        key.className = 'key';
-        key.classList.toggle('modifier',width > 1 || code === 'Escape');
-        key.style.setProperty('--key-width',String(width));
-        cap.className = 'keycap';
-        cap.textContent = keyName(code);
-        key.append(cap);
-        group.append(key);
-        keyNodes.set(code,key);
-      }
-      return group;
-    }));
+    const deck=keyboardDeck(), surface=document.createElement('div');
+    surface.className='keyboard-deck';
+    ui.keyboard.dataset.wide=String(deck.width>18);
+    ui.keyboard.style.setProperty('--deck-w',deck.width);
+    ui.keyboard.style.setProperty('--deck-h',deck.height);
+    for(const k of deck.keys){
+      const key=document.createElement('span'),cap=document.createElement('span');
+      key.className='key'; cap.className='keycap';
+      key.classList.toggle('modifier',k.w>1 || k.code==='Escape');
+      key.dataset.code=k.code; key.title=physicalKeyName(k.code);
+      Object.assign(key.style,{left:(k.x/deck.width*100)+'%',top:(k.y/deck.height*100)+'%',width:((k.w-.065)/deck.width*100)+'%',height:((k.h-.085)/deck.height*100)+'%'});
+      if(k.angle) key.style.transform='rotate('+k.angle+'deg)';
+      key.style.setProperty('--hue',Math.round(265+k.x/deck.width*345+k.y*9)+'deg');
+      cap.textContent=keyName(k.code);
+      if (koreanLegends[k.code]) {const hangul=document.createElement('small');hangul.textContent=koreanLegends[k.code];cap.append(hangul);}
+      key.append(cap);surface.append(key);if(!keyNodes.has(k.code)) keyNodes.set(k.code,[]);
+      keyNodes.get(k.code).push(key);
+    }
+    ui.keyboard.replaceChildren(surface);
   }
-  for (const [code,key] of keyNodes) {
+  for (const [code,nodes] of keyNodes) for(const key of nodes){
     key.classList.toggle('seen',seen.has(code));
-    key.classList.toggle('down',down.has(code));
+    key.classList.toggle('down',down.has(code) || Boolean(activeProbe?.held.has(code)));
   }
   if (['unknown','40'].includes(ui.layout.value)) {
     $('coverage').textContent = '확인한 키 '+seen.size+'개';
@@ -1057,7 +1353,7 @@ function renderKeyboard() {
     $('coverage').textContent = '배열 내 확인 '+known+' / '+expected.size;
   }
   const saveCard = $('saveInspectionCard');
-  const hasResult = seen.size > 0 || probeResults.size > 0;
+  const hasResult = fullScanComplete || seen.size > 0 || probeResults.size > 0;
   if (saveCard.disabled !== !hasResult) {
     saveCard.disabled = !hasResult;
     if (!hasResult) {
@@ -1072,7 +1368,7 @@ function renderKeyboard() {
   $('rollover').textContent = '동시 입력 '+down.size+' · 최대 '+maxHeld;
   $('lastKey').textContent = '마지막 키 '+(lastKey || '—');
   const extra = [...seen].filter(code=>!expected.has(code));
-  $('extraKeys').textContent = extra.length ? (rows.length ? '배열 밖에서 확인한 키 · ' : '확인한 키 · ') + extra.map(keyName).join(' · ') : '';
+  $('extraKeys').textContent = extra.length ? '배열 밖에서 확인한 키 · ' + extra.map(keyName).join(' · ') : '';
 }
 function capture(active, preview=false) {
   capturing = active;
@@ -1991,14 +2287,17 @@ function inputChanged() {
 document.querySelectorAll('nav button').forEach(button=>button.addEventListener('click',()=>setMode(button.dataset.mode)));
 document.querySelectorAll('[data-game-mode]').forEach(button=>button.addEventListener('click',()=>setMode(button.dataset.gameMode)));
 ui.layout.onchange = ui.shape.onchange = ()=>{
-  stopProbe('');
+  if(ui.layout.value==='unknown'){
+    ui.layout.value=drawnLayout.split('/')[0] || 'full';openAtlas();return;
+  }
+  stopProbe(''); fullScanComplete=false;
   renderKeyboard();
   if (capturing) $('keyboardStage').focus({preventScroll:true});
 };
 ui.capture.onclick = ()=>capture(!capturing);
 $('keyboardStage').onclick = ()=>capture(true);
 $('clearKeys').onclick = ()=>{
-  stopProbe(''); probeResults.clear(); updateProbeHistory(); $('probeStatus').textContent = '';
+  fullScanComplete=false; stopProbe(''); probeResults.clear(); updateProbeHistory(); $('probeStatus').textContent = '';
   seen.clear(); down.clear(); maxHeld=0; lastKey=''; updateRepairDraft(); capture(true,true);
 };
 $('spin').onclick = ()=>{ spin=!spin; renderSpin(); if (capturing) $('keyboardStage').focus({preventScroll:true}); };
@@ -2013,7 +2312,7 @@ window.addEventListener('keydown',event=>{
   const code = event.code && event.code !== 'Unidentified' ? event.code : event.key;
   if (!code || code === 'Unidentified') return;
   if (previewUntilInput) { previewUntilInput = false; renderSpin(); }
-  down.add(code); seen.add(code); maxHeld=Math.max(maxHeld,down.size); lastKey=keyName(code);
+  down.add(code); seen.add(code); maxHeld=Math.max(maxHeld,down.size); lastKey=physicalKeyName(code);
   if (code === 'Escape') {
     capture(false);
     ui.capture.focus({preventScroll:true});
