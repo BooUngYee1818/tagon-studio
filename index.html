@@ -254,7 +254,6 @@ button[aria-pressed=true], .primary, .entry-login .primary {
 #inspectionImage { display: block; width: 100%; height: auto; margin: 10px 0; }
 #probePad { border: 2px solid var(--accent); border-radius: 9px; padding: 12px; }
 #probeHistory { padding-inline-start: 1.5em; }
-#repairAdvice { margin: 8px 0; }
 #repairPanel { margin-top: 12px; }
 #repairPanel[open] > label { margin: 12px 0; }
 #repairPanel textarea { width: 100%; min-height: 0; font: inherit; }
@@ -393,7 +392,6 @@ button[aria-pressed=true], .primary, .entry-login .primary {
 <output id="extraKeys"></output>
 <div class="inspection-result">
   <div class="controls">
-    <label>키보드 이름 (선택) <input id="inspectionModel" type="text" maxlength="60" placeholder="예: 지이오65"></label>
     <button type="button" id="saveInspectionCard" class="primary" disabled>결과 이미지 저장</button>
   </div>
   <small id="inspectionCardStatus" role="status">키를 하나 이상 누르면 PNG로 저장할 수 있어.</small>
@@ -417,19 +415,10 @@ button[aria-pressed=true], .primary, .entry-login .primary {
   <output id="probeStatus" role="status"></output>
   <ul id="probeHistory" aria-label="키별 검사 기록" hidden></ul>
   <details id="repairPanel">
-    <summary>2단계 · 수리 문의 준비</summary>
-    <output id="repairAdvice" role="status"></output>
-    <label>브랜드 <select id="repairBrand">
-      <option value="auto">키보드 이름으로 찾기</option>
-      <option value="keychron">키크론</option><option value="leopold">레오폴드</option>
-      <option value="logitech">로지텍</option><option value="other">기타 · 잘 모르겠어</option>
-    </select></label>
-    <label>어느 키에서 어떤 일이 있었어?
-      <textarea id="repairSymptom" rows="2" maxlength="500" placeholder="예: 스페이스바를 한 번 눌렀는데 가끔 두 번 입력돼."></textarea>
-    </label>
-    <label>문의 문구 미리보기 <textarea id="repairMessage" rows="5" readonly></textarea></label>
-    <div class="controls"><button type="button" id="copyRepair">문의 문구 복사</button><a id="repairLink" target="_blank" rel="noopener noreferrer" hidden></a></div>
-    <small id="repairHint"></small>
+    <summary>2단계 · 수리 문의 문구</summary>
+    <label for="repairMessage">문의 문구</label>
+    <textarea id="repairMessage" rows="6" placeholder="어느 키에서 어떤 문제가 있었는지 적어 봐."></textarea>
+    <div class="controls"><button type="button" id="copyRepair" disabled>문의 문구 복사</button></div>
     <output id="repairStatus" role="status"></output>
   </details>
 </div>
@@ -837,8 +826,7 @@ function drawInspectionCard() {
   type('타건실   /   키보드 검사 기록',margin,58,23,green,700);
   const date = new Date();
   type([date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('.'),width-margin,58,22,muted,500,'right');
-  const model = $('inspectionModel').value.trim();
-  type(model || '내 키보드',margin,137,55,ink,750,'left',765);
+  type('내 키보드',margin,137,55,ink,750,'left',765);
   type(inspectionLayoutLabel(),margin,179,23,muted);
   type('확인한 키',900,106,20,muted);
   type(seen.size+'개',900,164,46,green,750);
@@ -886,20 +874,9 @@ $('saveInspectionCard').onclick = ()=>{
   }
 };
 
-const repairSources = {
-  keychron: {name:'키크론', match:/키크론|keychron/i, url:'https://keychron.kr/as/'},
-  leopold: {name:'레오폴드', match:/레오폴드|leopold/i, url:'https://leopold.co.kr/'},
-  logitech: {name:'로지텍', match:/로지텍|logitech/i, url:'https://www.logitech.com/ko-kr/about/contact'}
-};
 const probeResults = new Map();
 let activeProbe = null;
-let aiRevision = 0;
-const supportSteps = {
-  retest: '다른 USB 포트나 다른 기기에서도 같은 키를 세 번 눌러 봐. 같은 현상이 반복되면 아래 문의처에 검사 기록을 보내면 돼.',
-  mapping: '키 재지정과 키보드의 Windows/Mac 모드를 확인하고 다시 검사해 봐. 다른 키로 계속 잡히면 그 키 이름까지 문의할 때 알려 줘.',
-  manufacturer: '아래 제조사 고객지원에 해당 키의 입력 횟수와 키보드 모델을 함께 보내 봐.',
-  seller: '구매한 곳의 주문 내역에서 판매자에게 모델명과 검사 기록을 보내고 국내 A/S 접수처를 물어봐.'
-};
+let previousRepairDraft = '';
 function physicalKeyName(code) {
   if (!code) return '';
   const name = keyName(code);
@@ -978,86 +955,54 @@ $('probeCancel').onclick = ()=>{ stopProbe('검사를 취소했어.'); $('probeS
 $('probeFinish').onclick = ()=>{
   const test = activeProbe;
   if (!test) return;
+  const previousTest = probeResults.get(test.code);
   probeResults.delete(test.code);
   probeResults.set(test.code,test);
   stopProbe(probeLine(test));
   updateProbeHistory();
   $('repairPanel').open = true;
+  updateRepairDraft(test,previousTest);
   renderKeyboard();
-  refreshSupportAdvice();
   $('repairPanel').querySelector('summary').focus();
 };
-function recommendedBrand() {
-  const choice = $('repairBrand').value;
-  return choice === 'auto' ? Object.values(repairSources).find(item=>item.match.test($('inspectionModel').value.trim())) : repairSources[choice];
-}
-async function refreshSupportAdvice() {
-  const rev = ++aiRevision, out = $('repairAdvice');
-  if (!probeResults.size) { out.textContent = ''; return; }
-  const tests = Array.from(probeResults.values());
-  const anomalies = tests.filter(test=>test.hits !== 3 || test.others.size);
-  if (!anomalies.length) {
-    out.textContent = '이번 검사에서는 선택한 키의 입력 횟수가 모두 맞았어. 가끔 문제가 생긴다면 증상이 나타날 때 다시 검사해 봐.';
-    return;
+function updateRepairDraft(test,previousTest) {
+  const field = $('repairMessage');
+  const draft = seen.size || probeResults.size ? [
+    '안녕하세요. 키보드 점검을 문의드립니다.',
+    '타건실 검사 기록: '+inspectionLayoutLabel()+' / 입력 확인 '+seen.size+'개 / 최대 동시 입력 '+maxHeld+'키',
+    ...Array.from(probeResults.values(),probeLine),
+    '점검이나 수리 접수 방법을 알려 주실 수 있을까요?'
+  ].join('\n') : '';
+  let next = field.value;
+  if (next === previousRepairDraft) {
+    next = draft;
+  } else if (test || draft !== previousRepairDraft) {
+    const lines = next ? next.split('\n') : [];
+    const oldSummary = previousRepairDraft.split('\n')[1];
+    const summaryIndex = lines.indexOf(oldSummary);
+    if (draft && summaryIndex >= 0) lines[summaryIndex] = draft.split('\n')[1];
+    if (test) {
+      const oldIndex = previousTest ? lines.indexOf(probeLine(previousTest)) : -1;
+      if (oldIndex >= 0) lines[oldIndex] = probeLine(test);
+      else lines.push(probeLine(test));
+    }
+    next = lines.join('\n');
   }
-  const brand = recommendedBrand();
-  const fallback = anomalies.some(test=>test.others.size) ? 'mapping' : 'retest';
-  out.textContent = '검사 기록에 따른 안내 · '+supportSteps[fallback];
-  const model = globalThis.LanguageModel;
-  if (!model || typeof model.availability !== 'function') return;
-  const options = {expectedInputs:[{type:'text',languages:['en']}],expectedOutputs:[{type:'text',languages:['en']}]};
-  let session;
-  try {
-    if (await model.availability(options) !== 'available' || rev !== aiRevision) return;
-    const destinations = ['retest','mapping',brand ? 'manufacturer' : 'seller'];
-    const facts = tests.map(test=>({physicalKey:test.code,attempts:3,received:test.hits,otherKeys:Object.fromEntries(test.others)}));
-    session = await model.create(options);
-    if (rev !== aiRevision) return;
-    const decision = await session.prompt('Choose the next support step for a keyboard from these browser observations. These are not hardware diagnoses. Choose mapping for different key codes, retest for inconclusive readings, or the available support contact for consistent abnormalities. Available contact: '+destinations[2]+'. Records: '+JSON.stringify(facts),
-      {responseConstraint:{type:'string',enum:destinations}});
-    const route = JSON.parse(decision);
-    if (rev === aiRevision && destinations.includes(route)) out.textContent = '기기 내 AI 추천 · '+supportSteps[route];
-  } catch { /* The recorded results and local guidance remain usable. */ }
-  finally { if (session) session.destroy(); }
-}
-function updateRepairGuide() {
-  if (!$('repairPanel').open) return;
-  const model = $('inspectionModel').value.trim(), symptom = $('repairSymptom').value.trim();
-  const brand = recommendedBrand();
-  const link = $('repairLink');
-  link.hidden = !brand && !model;
-  if (brand) {
-    link.href = brand.url;
-    link.textContent = brand.name+' 공식 고객지원 ↗';
-    $('repairHint').textContent = brand === repairSources.leopold ? '레오폴드 홈페이지에서 A/S 접수를 선택해.' : '공식 사이트에서 접수 방법을 확인해.';
-  } else {
-    if (model) {
-      link.href = 'https://search.naver.com/search.naver?query='+encodeURIComponent(model+' 키보드 공식 고객지원 A/S');
-      link.textContent = '이 모델의 고객지원 검색 ↗';
-    } else link.removeAttribute('href');
-    $('repairHint').textContent = '등록된 문의처를 찾기 어려우면 구매한 곳의 주문 내역에서 판매자에게 문의해.';
-  }
-  const keyboard = model || (brand ? brand.name+' 키보드' : '모델명 미입력');
-  const message = ['안녕하세요. 키보드 점검을 문의드립니다.','모델: '+keyboard,'제가 겪은 증상: '+(symptom || (probeResults.size ? '아래 키별 검사 기록을 확인해 주세요.' : '(증상을 적어 주세요)')),
-    '타건실 검사 기록: '+inspectionLayoutLabel()+' / 입력 확인 '+seen.size+'개 / 최대 동시 입력 '+maxHeld+'키',...Array.from(probeResults.values(),probeLine),'점검이나 수리 접수 방법을 안내해 주실 수 있을까요?'].join('\n');
-  if ($('repairMessage').value !== message) {
-    $('repairMessage').value = message;
+  previousRepairDraft = draft;
+  if (field.value !== next) {
+    field.value = next;
     $('repairStatus').textContent = '';
   }
+  $('copyRepair').disabled = !field.value.trim();
 }
-$('repairPanel').addEventListener('toggle',updateRepairGuide);
-$('inspectionModel').addEventListener('input',updateRepairGuide);
-$('repairSymptom').addEventListener('input',updateRepairGuide);
-$('repairBrand').addEventListener('change',()=>{ updateRepairGuide(); refreshSupportAdvice(); });
-$('inspectionModel').addEventListener('change',refreshSupportAdvice);
+$('repairPanel').addEventListener('toggle',()=>{ if ($('repairPanel').open) updateRepairDraft(); });
+$('repairMessage').addEventListener('input',()=>{
+  $('repairStatus').textContent = '';
+  $('copyRepair').disabled = !$('repairMessage').value.trim();
+});
 $('copyRepair').onclick = async ()=>{
-  if (!probeResults.size && !$('repairSymptom').value.trim()) {
-    $('repairStatus').textContent = '직접 겪은 증상을 한 줄 적어 줘.';
-    $('repairSymptom').focus();
-    return;
-  }
-  updateRepairGuide();
   const message = $('repairMessage');
+  if (!message.value.trim()) return;
   try {
     await navigator.clipboard.writeText(message.value);
     $('repairStatus').textContent = '복사했어. 문의할 곳에 붙여넣어 줘.';
@@ -1123,7 +1068,7 @@ function renderKeyboard() {
     }
     $('inspectionCardStatus').textContent = hasResult ? '' : '키를 하나 이상 누르면 PNG로 저장할 수 있어.';
   }
-  updateRepairGuide();
+  if ($('repairPanel').open) updateRepairDraft();
   $('rollover').textContent = '동시 입력 '+down.size+' · 최대 '+maxHeld;
   $('lastKey').textContent = '마지막 키 '+(lastKey || '—');
   const extra = [...seen].filter(code=>!expected.has(code));
@@ -2054,7 +1999,7 @@ ui.capture.onclick = ()=>capture(!capturing);
 $('keyboardStage').onclick = ()=>capture(true);
 $('clearKeys').onclick = ()=>{
   stopProbe(''); probeResults.clear(); updateProbeHistory(); $('probeStatus').textContent = '';
-  refreshSupportAdvice(); seen.clear(); down.clear(); maxHeld=0; lastKey=''; capture(true,true);
+  seen.clear(); down.clear(); maxHeld=0; lastKey=''; updateRepairDraft(); capture(true,true);
 };
 $('spin').onclick = ()=>{ spin=!spin; renderSpin(); if (capturing) $('keyboardStage').focus({preventScroll:true}); };
 window.addEventListener('blur',()=>{
