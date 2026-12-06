@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko" data-theme="light">
+<html lang="ko">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>타건실 — 키보드 검사와 타자 연습</title>
@@ -19,22 +19,6 @@
   --error: #ffb4a7;
   --scrim: #192416ed;
   --key-stage: #293625;
-}
-:root[data-theme="light"] {
-  color-scheme: light;
-  --bg: #ced7b9;
-  --panel: #e0e7ce;
-  --field: #eaf0db;
-  --reading: #d5dfc2;
-  --line: #758365;
-  --ink: #253220;
-  --muted: #46543b;
-  --accent: #4c603a;
-  --on-accent: #f0f3e2;
-  --link: #364f28;
-  --error: #902b24;
-  --scrim: #bac6a3ee;
-  --key-stage: #b8c6a4;
 }
 :root { --paper: #f4eedc; }
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,sans-serif}main{max-width:1080px;margin:auto;padding:clamp(20px,5vw,60px)}h1{font-size:clamp(48px,9vw,90px);line-height:1;margin:12px 0;letter-spacing:-.09em}h2{margin:0 0 14px}p{margin:8px 0}.brand{font:700 13px monospace;color:var(--accent);letter-spacing:.18em}.intro,small{color:var(--muted)}nav,.controls,.stats{display:flex;flex-wrap:wrap;gap:10px;align-items:center}nav{margin:28px 0 14px}button,select,input,textarea{font:inherit}button,select,input{color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:8px 12px}button,select,summary{cursor:pointer}button[aria-pressed=true],.primary{background:var(--accent);color:#18220a;border-color:var(--accent);font-weight:700}button:disabled{opacity:.5;cursor:default}:focus-visible{outline:2px solid #88bdd4;outline-offset:3px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:clamp(14px,3vw,32px)}[hidden]{display:none!important}.controls,.stats{margin:12px 0}.stats span{border:1px solid var(--line);border-radius:8px;padding:5px 10px}.paper,textarea{width:100%;border-radius:10px;padding:16px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.8}.paper{background:#141916;max-height:215px;overflow:auto;margin:12px 0;color:var(--muted)}.paper .ok{color:var(--accent)}.paper .wrong{color:var(--error);text-decoration:underline}.paper .next{border-bottom:2px solid currentColor}textarea{display:block;resize:vertical;color:var(--ink);background:#111512;border:1px solid var(--line);min-height:100px}.typewriter textarea{background:var(--paper);color:#29251d;border-color:#d8cda9;font-family:monospace;font-size:clamp(16px,3vw,23px);min-height:200px;line-height:1.8}.typewriter .paper{background:#ded5bc;color:#534d3e}.typewriter .paper .ok{color:#235625}.typewriter .paper .wrong{color:#a22822}.keyboard-area{overflow:auto;margin:14px 0}.keyboard{display:grid;gap:5px;min-width:max-content;width:max-content;max-width:100%;margin:0 auto;padding:6px}.key-row{display:flex;gap:5px}.key{display:grid;place-items:center;min-width:31px;height:36px;padding:0 4px;border:1px solid var(--line);border-radius:6px;font:12px monospace;color:var(--muted);box-shadow:0 2px #111}.key.seen{color:var(--accent);border-color:#728645}.key.down{background:var(--accent);color:#141a0a}.key.extra{border-style:dashed}details{margin-top:14px}dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px}dt{font-weight:700}dd{margin:0;color:var(--muted)}form{display:grid;gap:8px;max-width:560px;margin-top:12px}form button{justify-self:start}footer{margin-top:18px;color:var(--muted);font-size:13px}output{display:block;min-height:1.6em}a{color:var(--accent)}
@@ -164,10 +148,6 @@ button[aria-pressed=true], .primary, .entry-login .primary {
 .word-fall-token{position:absolute;top:0;left:50%;display:block;width:max-content;max-width:92%;padding:4px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font-weight:bold;text-align:center;translate:-50% 0}
 .word-fall-stats{display:flex;flex-wrap:wrap;gap:8px 20px}
 #wordFallInput{min-width:0;max-width:100%}
-.key-jam-pads{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:16px 0;max-width:480px}
-.key-jam-pads button{min-height:64px;padding:8px 4px;font-size:clamp(18px,4vw,29px);font-weight:800;border-bottom-width:4px}
-.key-jam-pads button[data-next="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
-.key-jam-pads button.is-hit{transform:translateY(2px);box-shadow:0 0 0 2px currentColor}
 .piano-key-row{gap:4px}
 .piano-key-row button{min-width:44px;padding:6px;font-size:.78rem}
 .piano-key-row button[data-accidental="true"]{background:#242b39;color:#f4f6ff}
@@ -230,7 +210,6 @@ button[aria-pressed=true], .primary, .entry-login .primary {
   <button id="sound" type="button" aria-pressed="false">키보드 소리 꺼짐</button>
   <button id="openPrivacy" aria-haspopup="dialog">개인정보 처리방침</button>
   <button id="siteGoogleLogin">Google 로그인</button>
-  <button id="themeToggle" type="button" aria-pressed="false">다크 모드</button>
 </div>
 <dialog id="profileDialog" class="privacy-dialog" aria-labelledby="profileHeading">
   <h2 id="profileHeading">닉네임 정하기</h2>
@@ -389,8 +368,7 @@ button[aria-pressed=true], .primary, .entry-login .primary {
 </section>
 <section id="keyJam" class="panel" aria-labelledby="keyJamTitle" hidden>
   <h2 id="keyJamTitle">키캡 연주</h2>
-  <button type="button" id="toggleFreeJam" aria-expanded="false" aria-controls="freeJam">자유 연주</button>
-  <div id="freeJam" tabindex="-1" hidden>
+  <div id="freeJam" tabindex="-1">
     <div class="controls"><label>악기 <select id="freeJamInstrument"><option value="piano">피아노</option><option value="synth">신스</option><option value="drums">드럼</option></select></label></div>
     <p>Z줄부터 숫자 줄까지 음이 반음씩 올라가. 여러 키로 화음을 만들고, 스페이스바로 음을 이어봐.</p>
     <div class="controls">
@@ -412,17 +390,6 @@ button[aria-pressed=true], .primary, .entry-login .primary {
       <a href="https://freesound.org/people/modularsamples/sounds/302759/" target="_blank" rel="noopener noreferrer">Roland Juno-6 · Modular Samples · CC0</a> ·
       <a href="https://github.com/adewale/keyboardia/blob/main/app/public/instruments/LICENSE.md" target="_blank" rel="noopener noreferrer">Virtuosity Drums · Versilian Studios / Karoryfer · CC0</a>
     </small></details>
-  </div>
-  <div id="guidedJam">
-  <p>화면의 키를 눌러봐. 불이 들어오는 순서대로 누르면 짧은 멜로디가 완성돼.</p>
-  <div class="key-jam-pads" id="keyJamPads">
-    <button type="button">A</button>
-    <button type="button">S</button>
-    <button type="button">D</button>
-    <button type="button">F</button>
-  </div>
-  <button type="button" id="startKeyJam" class="primary">멜로디 따라 치기</button>
-  <p id="keyJamStatus" role="status">시간 제한 없이 한 키씩 눌러봐.</p>
   </div>
 </section>
 <section id="musicTyping" class="panel" aria-labelledby="musicTypingTitle" hidden>
@@ -736,14 +703,13 @@ function populate() {
   $('freeTyping').textContent = chosen === 'free' ? '명언 따라 치기' : '자유 타건';
 }
 const wordFall = createWordFallGame();
-const keyJam = createKeyJam();
 const freeJam = createFreeJam();
 const musicTyping = createMusicTyping();
 function setMode(next) {
   if (mode === next) return;
   if (mode === 'practice') persistDraft();
   if (mode === 'wordFall') wordFall.stop('게임을 끝냈어.');
-  if (mode === 'keyJam') { keyJam.reset(); freeJam.stop(); }
+  if (mode === 'keyJam') freeJam.stop();
   if (mode === 'musicTyping') musicTyping.stop();
   capture(false);
   mode = next;
@@ -759,6 +725,7 @@ function setMode(next) {
   $('keyJam').hidden = mode !== 'keyJam';
   $('musicTyping').hidden = mode !== 'musicTyping';
   $('typing').hidden = !typingModes.includes(mode);
+  if (mode === 'keyJam') freeJam.enter();
   if (mode === 'keys') {
     clearInterval(clockTimer);
     capture(true,true);
@@ -892,58 +859,8 @@ function createWordFallGame() {
   updateStats();
   return {stop, setSentences(lines) { customSentences = lines; }};
 }
-function createKeyJam() {
-  const pads = [...$('keyJamPads').querySelectorAll('button')];
-  const start = $('startKeyJam'), status = $('keyJamStatus');
-  const melody = [0,1,2,3,2,1,0,3];
-  const notes = [261.63,293.66,329.63,392];
-  let index = -1, jamAudio;
-  function reset() {
-    index = -1;
-    pads.forEach(pad=>delete pad.dataset.next);
-    start.textContent = '멜로디 따라 치기';
-    status.textContent = '시간 제한 없이 한 키씩 눌러봐.';
-  }
-  function showNext() {
-    pads.forEach((pad,i)=>pad.dataset.next = String(i === melody[index]));
-    status.textContent = (index+1)+'번째 키 · '+pads[melody[index]].textContent;
-  }
-  function press(i) {
-    const pad = pads[i];
-    pad.classList.add('is-hit');
-    setTimeout(()=>pad.classList.remove('is-hit'),120);
-    const Audio = window.AudioContext || window.webkitAudioContext;
-    if (soundOn && Audio) {
-      jamAudio ||= new Audio();
-      if (jamAudio.state === 'suspended') jamAudio.resume().catch(()=>{});
-      const now = jamAudio.currentTime;
-      const oscillator = jamAudio.createOscillator(), volume = jamAudio.createGain();
-      oscillator.frequency.value = notes[i];
-      volume.gain.setValueAtTime(.16,now);
-      volume.gain.exponentialRampToValueAtTime(.001,now+.24);
-      oscillator.connect(volume);
-      volume.connect(jamAudio.destination);
-      oscillator.start(now);
-      oscillator.stop(now+.25);
-    }
-    if (index < 0 || melody[index] !== i) return;
-    index++;
-    if (index < melody.length) showNext();
-    else {
-      reset();
-      status.textContent = '멜로디 완성! 네가 원하는 순서로도 연주해봐.';
-    }
-  }
-  start.onclick = ()=>{
-    index = 0;
-    start.textContent = '처음부터 다시';
-    showNext();
-  };
-  pads.forEach((pad,i)=>pad.onclick = ()=>press(i));
-  return {reset};
-}
 function createFreeJam() {
-  const panel = $('freeJam'), toggle = $('toggleFreeJam'), instrument = $('freeJamInstrument');
+  const panel = $('freeJam'), instrument = $('freeJamInstrument');
   const songSelect = $('freeJamSong'), songStatus = $('freeJamSongStatus'), restart = $('restartFreeJamSong');
   const sampleStatus = $('freeJamSampleStatus');
   const active = new Map(), held = new Set(), keys = new Map(), typingVoices = new Set();
@@ -1166,15 +1083,10 @@ function createFreeJam() {
     else active.set(code,{source,gain});
     source.start();
   }
-  toggle.onclick = ()=>{
-    stop();
-    keyJam.reset();
-    panel.hidden = !panel.hidden;
-    $('guidedJam').hidden = !panel.hidden;
-    toggle.setAttribute('aria-expanded',String(!panel.hidden));
-    toggle.textContent = panel.hidden ? '자유 연주' : '멜로디 따라 치기로 돌아가기';
-    if (!panel.hidden) { panel.focus(); prepareSamples(); }
-  };
+  function enter() {
+    panel.focus({preventScroll:true});
+    prepareSamples();
+  }
   instrument.onchange = ()=>{
     stop();
     if (instrument.value === 'drums') {
@@ -1185,7 +1097,7 @@ function createFreeJam() {
     prepareSamples();
   };
   document.addEventListener('keydown',event=>{
-    if (mode !== 'keyJam' || panel.hidden || event.repeat || event.ctrlKey || event.altKey || event.metaKey ||
+    if (mode !== 'keyJam' || event.repeat || event.ctrlKey || event.altKey || event.metaKey ||
         event.target.closest?.('dialog, input, textarea, select, [contenteditable]')) return;
     if (event.code === 'Space' && (!event.target.closest?.('button') || event.target.closest?.('#freeJamKeys'))) {
       event.preventDefault();
@@ -1205,9 +1117,9 @@ function createFreeJam() {
   ui.sound.addEventListener('click',()=>{
     stop();
     if (!soundOn) stopTypingNotes();
-    if (mode === 'keyJam' && !panel.hidden) prepareSamples();
+    if (mode === 'keyJam') prepareSamples();
   });
-  return {stop, prepareTyping:status=>prepareSamples('piano',status), playTypingNotes, stopTypingNotes, typingClock:()=>context.currentTime};
+  return {enter, stop, prepareTyping:status=>prepareSamples('piano',status), playTypingNotes, stopTypingNotes, typingClock:()=>context.currentTime};
 }
 function createMusicTyping() {
   const textSelect = $('musicTypingText'), songSelect = $('musicTypingSong');
@@ -2030,19 +1942,6 @@ function changeEnterRgb() {
 }
 changeEnterRgb();
 setInterval(()=>{ if (!document.hidden && !reducedRgbMotion.matches) changeEnterRgb(); },9500);
-const themeToggle = $('themeToggle');
-function applyTheme(theme) {
-  const dark = theme === 'dark';
-  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-  themeToggle.textContent = dark ? '기본 모드' : '다크 모드';
-  themeToggle.setAttribute('aria-pressed',String(dark));
-}
-applyTheme(load('keystudio-theme','light'));
-themeToggle.onclick = ()=>{
-  const theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-  applyTheme(theme);
-  save('keystudio-theme',theme);
-};
 renderSound();
 setMode(initialMode);
 
