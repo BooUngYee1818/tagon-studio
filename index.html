@@ -252,25 +252,65 @@ button[aria-pressed=true], .primary, .entry-login .primary {
 .inspection-result input, .inspection-result select { max-width: 100%; }
 .inspection-result small { color: var(--muted); }
 #inspectionImage { display: block; width: 100%; height: auto; margin: 10px 0; }
-#layoutAtlas {color-scheme:light; width:min(720px,94vw); max-width:94vw; border:0; padding:12px 0; margin:auto; max-height:90dvh; overflow:auto; background:transparent; color:#382715;}
-#layoutAtlas::backdrop {background:#10180fd9;}
-#layoutAtlas[open] {animation: unroll-atlas .55s cubic-bezier(.17,.75,.23,1) both;}
-@keyframes unroll-atlas {from{clip-path:inset(0 0 96% 0);transform:translateY(-10px);}to{clip-path:inset(0);transform:none;}}
-.atlas-scroll {position:relative;margin:0 9px;padding:24px clamp(15px,4vw,32px);border:1px solid #ae8750;background:linear-gradient(90deg,#c9a978,#f4e7c8 5%,#f8eed5 50%,#eee0bf 95%,#c3a373);box-shadow:inset 0 0 22px #91704744;}
-.atlas-scroll::before,.atlas-scroll::after {content:"";position:absolute;left:-8px;right:-8px;height:12px;border:1px solid #916b3f;border-radius:7px;background:linear-gradient(#997143,#edc998 42%,#c09862 73%,#89653d);}
+#layoutAtlas {
+  --atlas-paper:#cbd0b3; --atlas-ink:#273025; --atlas-edge:#7e886a;
+  color-scheme:light; width:min(740px,94vw); max-width:94vw; max-height:none;
+  margin:auto; border:0; padding:10px 0; background:transparent; color:var(--atlas-ink); overflow:visible;
+}
+#layoutAtlas::backdrop { background:#101810cd; }
+.atlas-scroll {
+  position:relative; display:flex; flex-direction:column; margin:0 9px;
+  max-height:calc(90vh - 20px); max-height:calc(90dvh - 20px);
+  border:1px solid #778368; border-radius:3px;
+  background:var(--atlas-paper); box-shadow:0 12px 38px #10160e80;
+}
+.atlas-scroll::before,.atlas-scroll::after {
+  content:""; position:absolute; left:-7px; right:-7px; height:10px; z-index:1;
+  pointer-events:none; border:1px solid #263126; border-radius:4px;
+  background:linear-gradient(#3c4737,#768365 37%,#56624c 60%,#364333);
+}
 .atlas-scroll::before {top:-7px;} .atlas-scroll::after {bottom:-7px;}
-.atlas-scroll header {display:flex;align-items:flex-start;gap:12px;justify-content:space-between;}
-#atlasTitle {font:700 clamp(25px,5vw,38px)/1.2 "Batang","바탕",serif;color:#422b18;margin:0 0 8px;}
-.atlas-scroll p {margin:0 0 14px;color:#634b31;}
-#closeAtlas {color:#49341d;background:transparent;border:1px solid #967851;white-space:nowrap;}
-#atlasChoices {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
-#atlasChoices button {display:grid;grid-template-columns:68px 1fr;align-items:center;text-align:left;gap:9px;min-height:64px;padding:8px;border:1px solid #ba9d73;background:#faf0d778;color:#3f2e19;border-radius:5px;}
-#atlasChoices button:hover,#atlasChoices button:focus-visible {background:#fff8e6;border-color:#694c2e;}
-#atlasChoices b,#atlasChoices small {display:block;} #atlasChoices small {color:#665033;font-size:.77rem;line-height:1.35;}
-.atlasMini {width:100%;position:relative;background:#7c6b50;border-radius:3px;border:2px solid #7c6b50;box-sizing:content-box;}
-.atlasMini i {position:absolute;background:#e5d6b5;border-radius:.5px;}
-@media(max-width:530px){#atlasChoices{grid-template-columns:1fr;} #atlasChoices button{min-height:53px;grid-template-columns:79px 1fr;}}
-@media(prefers-reduced-motion:reduce){#layoutAtlas[open]{animation:none;}}
+.atlas-scroll header {
+  flex:none; display:flex; align-items:flex-start; justify-content:space-between; gap:14px;
+  padding:clamp(14px,3vw,24px); border-bottom:3px double #8c9a75; background:#364432; color:#f3f2dc;
+}
+#atlasTitle {
+  margin:0 0 4px; font:800 clamp(22px,4.5vw,32px)/1.25 system-ui,sans-serif;
+  letter-spacing:-.035em; color:#f1f1d9; word-break:keep-all;
+}
+.atlas-scroll header p {margin:0; color:#d9dfc8; font-size:.91rem; line-height:1.45; word-break:keep-all;}
+.atlas-scroll header form {margin:0; display:block; flex:none;}
+#closeAtlas {
+  min-width:56px; min-height:44px; padding:6px 12px; border:1px solid #b6c0a1;
+  border-radius:4px; background:#e2e6cb; color:#243022; font-weight:700; white-space:nowrap;
+}
+#closeAtlas:hover { background:#f0f2dc; }
+#closeAtlas:focus-visible {outline:2px solid #e3eeac; outline-offset:3px;}
+#atlasChoices {
+  min-height:0; overflow-y:auto; overscroll-behavior:contain; scrollbar-color:#657355 #d2d7bd;
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px;
+  padding:clamp(12px,2.5vw,20px); scroll-padding:12px;
+}
+#layoutAtlas[open] #atlasChoices {animation:unroll-atlas .48s cubic-bezier(.17,.75,.23,1) backwards;}
+@keyframes unroll-atlas {from{clip-path:inset(0 0 96% 0);}to{clip-path:inset(0);}}
+#atlasChoices button {
+  display:grid; grid-template-columns:72px minmax(0,1fr); gap:12px; align-items:center;
+  min-height:64px; padding:9px 11px; text-align:left;
+  border:1px solid #929d7d; border-radius:3px; background:#e0e4cb; color:var(--atlas-ink);
+}
+#atlasChoices button:hover {background:#eef0dc; border-color:#4b5e40;}
+#atlasChoices button[aria-current="true"] {border-color:#4b5e40;box-shadow:inset 4px 0 #546c43;}
+#atlasChoices button:focus-visible {outline:2px solid #344e2d; outline-offset:1px;}
+#atlasChoices b,#atlasChoices small {display:block;}
+#atlasChoices small {color:#45513e; font-size:.78rem; line-height:1.4;}
+.atlasMini {width:100%;position:relative;background:#394836;border-radius:2px;border:2px solid #394836;box-sizing:content-box;}
+.atlasMini i {position:absolute;background:#e3e8c7;border-radius:.5px;pointer-events:none;}
+@media(max-width:530px){
+  #atlasChoices{grid-template-columns:1fr;}
+  #atlasChoices button{min-height:55px;grid-template-columns:76px minmax(0,1fr);}
+}
+@media(max-height:380px){.atlas-scroll header{padding:8px 12px;}.atlas-scroll header p{font-size:.78rem;}}
+@media(prefers-reduced-motion:reduce){#layoutAtlas[open] #atlasChoices{animation:none;}}
 @property --rgb-turn { syntax: '<angle>'; inherits: true; initial-value: 0deg; }
 @keyframes keyboard-rgb { to { --rgb-turn: 360deg; } }
 .keyboard-stage .keyboard {
@@ -427,14 +467,14 @@ button[aria-pressed=true], .primary, .entry-login .primary {
 <section class="panel" id="keys" hidden>
 <h2>키보드 검사</h2>
 <div class="controls">
-<label>배열 <select id="layout"><option value="108">108키 풀배열</option><option value="106">106키 · 한/영·한자</option><option value="full" selected>104키 풀배열</option><option value="101">101키 · 클래식</option><option value="1800">1800 · 분리형 편집 키</option><option value="96">95~96%급 · 압축 풀배열</option><option value="southpaw">왼쪽 숫자패드 · 96%</option><option value="tkl">80% · 텐키리스</option><option value="75">75% · F열과 방향키</option><option value="laptop">노트북 · 소형</option><option value="frl">70% · F열 없는 텐키리스</option><option value="alice">앨리스형 · 양쪽이 기울어진 배열</option><option value="split">분리형 · 좌우 두 조각</option><option value="65">65% · 방향키</option><option value="60">60% · 미니</option><option value="ortho5">직교형 · 숫자열 포함 5행</option><option value="ortho">직교형 · 4행</option><option value="40">40% · 미니</option><option value="pad">독립 숫자패드 · 17키</option><option value="custom" disabled>내가 저장한 배열</option><option value="unknown">내 배열을 모르겠어 · 도감 열기</option></select></label>
+<label>배열 <select id="layout"><option value="108">108키 풀배열</option><option value="106">106키 · 한/영·한자</option><option value="full" selected>104키 풀배열</option><option value="101">101키 · 클래식</option><option value="1800">1800 · 분리형 편집 키</option><option value="96">95~96%급 · 압축 풀배열</option><option value="southpaw">왼쪽 숫자패드 · 96%</option><option value="tkl">80% · 텐키리스</option><option value="75">75% · F열과 방향키</option><option value="laptop">노트북 · 소형</option><option value="frl">70% · F열 없는 텐키리스</option><option value="alice">앨리스형 · 양쪽이 기울어진 배열</option><option value="split">분리형 · 좌우 두 조각</option><option value="65">65% · 방향키</option><option value="60">60% · 미니</option><option value="ortho5">직교형 · 숫자열 포함 5행</option><option value="ortho">직교형 · 4행</option><option value="40">40% · 미니</option><option value="pad">독립 숫자패드 · 17키</option><option value="custom" disabled>내가 저장한 배열</option><option value="unknown">내 배열을 모르겠어 · 야전교범 열기</option></select></label>
 <button type="button" id="showAtlas">내 배열을 모르겠어</button>
 <label>키 형태 <select id="shape"><option value="ansi">ANSI · 한글 표기</option><option value="iso">ISO</option><option value="jis">JIS</option><option value="mac">Mac ANSI</option></select></label>
 <button id="capture" class="primary" aria-pressed="false">검사 시작</button><button id="clearKeys">초기화</button>
 </div>
 <dialog id="layoutAtlas" aria-labelledby="atlasTitle">
   <div class="atlas-scroll">
-    <header><div><h2 id="atlasTitle">키보드 배열 도감</h2><p>오른쪽 숫자패드, 맨 위 F1~F12, 방향키 순서로 살펴봐. 닮은 그림을 누르면 그 배열로 검사해.</p></div><button type="button" id="closeAtlas" aria-label="도감 닫기" autofocus>닫기</button></header>
+    <header><div><h2 id="atlasTitle">키보드 배열 야전교범</h2><p>오른쪽 숫자패드, 맨 위 F1~F12, 방향키 순서로 살펴봐. 닮은 그림을 누르면 그 배열로 검사해.</p></div><form method="dialog"><button type="submit" id="closeAtlas" aria-label="교범 닫기" autofocus>닫기</button></form></header>
     <div id="atlasChoices"></div>
   </div>
 </dialog>
@@ -997,7 +1037,11 @@ const atlasHints={
   ortho:'네 줄의 키가 위아래 일직선으로 놓여 있어.', '40':'숫자열도 줄여서 글자 키가 네 줄 정도 남아.',
   pad:'숫자 키 부분만 따로 쓰는 장치야.'
 };
+const atlasDialog=$('layoutAtlas');
+let resumeAtlasCapture=false, resumeAtlasPreview=false;
 function openAtlas(){
+  if(atlasDialog.open) return;
+  resumeAtlasCapture=capturing; resumeAtlasPreview=previewUntilInput;
   capture(false);
   const area=$('atlasChoices');
   if(area.dataset.shape!==ui.shape.value){
@@ -1017,10 +1061,21 @@ function openAtlas(){
     }
     area.replaceChildren(...buttons);area.dataset.shape=ui.shape.value;
   }
-  if(!$('layoutAtlas').open) $('layoutAtlas').showModal();
+  for(const button of area.querySelectorAll('button')) {
+    if(button.dataset.layout===ui.layout.value) button.setAttribute('aria-current','true');
+    else button.removeAttribute('aria-current');
+  }
+  atlasDialog.showModal();
+  area.scrollTop=0;
 }
 $('showAtlas').onclick=openAtlas;
-$('closeAtlas').onclick=()=>$('layoutAtlas').close();
+atlasDialog.addEventListener('close',()=>{
+  if(resumeAtlasCapture && !capturing && mode==='keys' && !atlasDialog.open) capture(true,resumeAtlasPreview);
+  resumeAtlasCapture=false;
+});
+atlasDialog.addEventListener('click',event=>{
+  if(event.target===atlasDialog) atlasDialog.close();
+});
 $('atlasChoices').onclick=event=>{
   const choice=event.target.closest('button[data-layout]');if(!choice) return;
   $('layoutAtlas').close();ui.layout.value=choice.dataset.layout;ui.layout.onchange();capture(true,true);
