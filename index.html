@@ -69,25 +69,27 @@
 .privacy-dialog{width:min(620px,calc(100% - 32px));max-height:85vh;overflow:auto;padding:24px;border:1px solid #527348;border-radius:16px;background:var(--panel);color:var(--ink)}
 .privacy-dialog::backdrop{background:#080e0acc}
 .site-tools{justify-content:flex-end}
-@media (any-hover: hover) and (any-pointer: fine) and (forced-colors: none) {
+#enter-mouse-pointer {
+  display: none;
+  position: fixed;
+  z-index: 2147483647;
+  top: 0;
+  left: 0;
+  width: 32px;
+  height: 32px;
+  pointer-events: none;
+  user-select: none;
+}
+@media screen and (any-hover: hover) and (any-pointer: fine) and (forced-colors: none) {
   :root {
-    --enter-rgb-0: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2232%22%20height%3D%2232%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22rgb%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%2254%25%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23ff677d%22%2F%3E%3Cstop%20offset%3D%2217%25%22%20stop-color%3D%22%23ffad59%22%2F%3E%3Cstop%20offset%3D%2233%25%22%20stop-color%3D%22%23ffe787%22%2F%3E%3Cstop%20offset%3D%2250%25%22%20stop-color%3D%22%2354e4a4%22%2F%3E%3Cstop%20offset%3D%2267%25%22%20stop-color%3D%22%2355dcf5%22%2F%3E%3Cstop%20offset%3D%2283%25%22%20stop-color%3D%22%238197ff%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23eb91fa%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M1.5%201.5%209%204.8h18.7a3%203%200%200%201%203%203v18.4a3.5%203.5%200%200%201-3.5%203.5H16a3.5%203.5%200%200%201-3.5-3.5v-7.6H6.9a3%203%200%200%201-2.9-2.4Z%22%20fill%3D%22%2325243a%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.3%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22m3.6%204%205.9%202.7h17.6q1.3%200%201.3%201.4v15.8q0%201.4-1.4%201.4h-10q-1.5%200-1.5-1.5v-8H7.6q-1.2%200-1.5-1.2Z%22%20fill%3D%22url(%23rgb)%22%20stroke%3D%22%23242338%22%20stroke-width%3D%221%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M23.3%209.1v3.4q0%201.6-1.6%201.6h-9.5m3.3-3.1-3.4%203.1%203.4%203%22%20fill%3D%22none%22%20stroke%3D%22%2328243a%22%20stroke-width%3D%223.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M23.3%209.1v3.4q0%201.6-1.6%201.6h-9.5m3.3-3.1-3.4%203.1%203.4%203%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E") 2 2;
-    --enter-rgb-1: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2232%22%20height%3D%2232%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22rgb%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%2254%25%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23ffe787%22%2F%3E%3Cstop%20offset%3D%2217%25%22%20stop-color%3D%22%2354e4a4%22%2F%3E%3Cstop%20offset%3D%2233%25%22%20stop-color%3D%22%2355dcf5%22%2F%3E%3Cstop%20offset%3D%2250%25%22%20stop-color%3D%22%238197ff%22%2F%3E%3Cstop%20offset%3D%2267%25%22%20stop-color%3D%22%23eb91fa%22%2F%3E%3Cstop%20offset%3D%2283%25%22%20stop-color%3D%22%23ff677d%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23ffad59%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M1.5%201.5%209%204.8h18.7a3%203%200%200%201%203%203v18.4a3.5%203.5%200%200%201-3.5%203.5H16a3.5%203.5%200%200%201-3.5-3.5v-7.6H6.9a3%203%200%200%201-2.9-2.4Z%22%20fill%3D%22%2325243a%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.3%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22m3.6%204%205.9%202.7h17.6q1.3%200%201.3%201.4v15.8q0%201.4-1.4%201.4h-10q-1.5%200-1.5-1.5v-8H7.6q-1.2%200-1.5-1.2Z%22%20fill%3D%22url(%23rgb)%22%20stroke%3D%22%23242338%22%20stroke-width%3D%221%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M23.3%209.1v3.4q0%201.6-1.6%201.6h-9.5m3.3-3.1-3.4%203.1%203.4%203%22%20fill%3D%22none%22%20stroke%3D%22%2328243a%22%20stroke-width%3D%223.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M23.3%209.1v3.4q0%201.6-1.6%201.6h-9.5m3.3-3.1-3.4%203.1%203.4%203%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E") 2 2;
-    --enter-rgb-2: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2232%22%20height%3D%2232%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22rgb%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%2254%25%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%2355dcf5%22%2F%3E%3Cstop%20offset%3D%2217%25%22%20stop-color%3D%22%238197ff%22%2F%3E%3Cstop%20offset%3D%2233%25%22%20stop-color%3D%22%23eb91fa%22%2F%3E%3Cstop%20offset%3D%2250%25%22%20stop-color%3D%22%23ff677d%22%2F%3E%3Cstop%20offset%3D%2267%25%22%20stop-color%3D%22%23ffad59%22%2F%3E%3Cstop%20offset%3D%2283%25%22%20stop-color%3D%22%23ffe787%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%2354e4a4%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M1.5%201.5%209%204.8h18.7a3%203%200%200%201%203%203v18.4a3.5%203.5%200%200%201-3.5%203.5H16a3.5%203.5%200%200%201-3.5-3.5v-7.6H6.9a3%203%200%200%201-2.9-2.4Z%22%20fill%3D%22%2325243a%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.3%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22m3.6%204%205.9%202.7h17.6q1.3%200%201.3%201.4v15.8q0%201.4-1.4%201.4h-10q-1.5%200-1.5-1.5v-8H7.6q-1.2%200-1.5-1.2Z%22%20fill%3D%22url(%23rgb)%22%20stroke%3D%22%23242338%22%20stroke-width%3D%221%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M23.3%209.1v3.4q0%201.6-1.6%201.6h-9.5m3.3-3.1-3.4%203.1%203.4%203%22%20fill%3D%22none%22%20stroke%3D%22%2328243a%22%20stroke-width%3D%223.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M23.3%209.1v3.4q0%201.6-1.6%201.6h-9.5m3.3-3.1-3.4%203.1%203.4%203%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E") 2 2;
-    --enter-rgb-3: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2232%22%20height%3D%2232%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22rgb%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%2254%25%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23eb91fa%22%2F%3E%3Cstop%20offset%3D%2217%25%22%20stop-color%3D%22%23ff677d%22%2F%3E%3Cstop%20offset%3D%2233%25%22%20stop-color%3D%22%23ffad59%22%2F%3E%3Cstop%20offset%3D%2250%25%22%20stop-color%3D%22%23ffe787%22%2F%3E%3Cstop%20offset%3D%2267%25%22%20stop-color%3D%22%2354e4a4%22%2F%3E%3Cstop%20offset%3D%2283%25%22%20stop-color%3D%22%2355dcf5%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%238197ff%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M1.5%201.5%209%204.8h18.7a3%203%200%200%201%203%203v18.4a3.5%203.5%200%200%201-3.5%203.5H16a3.5%203.5%200%200%201-3.5-3.5v-7.6H6.9a3%203%200%200%201-2.9-2.4Z%22%20fill%3D%22%2325243a%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.3%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22m3.6%204%205.9%202.7h17.6q1.3%200%201.3%201.4v15.8q0%201.4-1.4%201.4h-10q-1.5%200-1.5-1.5v-8H7.6q-1.2%200-1.5-1.2Z%22%20fill%3D%22url(%23rgb)%22%20stroke%3D%22%23242338%22%20stroke-width%3D%221%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M23.3%209.1v3.4q0%201.6-1.6%201.6h-9.5m3.3-3.1-3.4%203.1%203.4%203%22%20fill%3D%22none%22%20stroke%3D%22%2328243a%22%20stroke-width%3D%223.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M23.3%209.1v3.4q0%201.6-1.6%201.6h-9.5m3.3-3.1-3.4%203.1%203.4%203%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E") 2 2;
-    --enter-pointer: var(--enter-rgb-0);
+    --enter-pointer: url("data:image/svg+xml,%3Csvg%20id%3D%22rainbow-enter%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2232%22%20height%3D%2232%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22rgb%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%2254%25%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23ff677d%22%2F%3E%3Cstop%20offset%3D%2217%25%22%20stop-color%3D%22%23ffad59%22%2F%3E%3Cstop%20offset%3D%2233%25%22%20stop-color%3D%22%23ffe787%22%2F%3E%3Cstop%20offset%3D%2250%25%22%20stop-color%3D%22%2354e4a4%22%2F%3E%3Cstop%20offset%3D%2267%25%22%20stop-color%3D%22%2355dcf5%22%2F%3E%3Cstop%20offset%3D%2283%25%22%20stop-color%3D%22%238197ff%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23eb91fa%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M1.5%201.5%209%204.8h18.7a3%203%200%200%201%203%203v18.4a3.5%203.5%200%200%201-3.5%203.5H16a3.5%203.5%200%200%201-3.5-3.5v-7.6H6.9a3%203%200%200%201-2.9-2.4Z%22%20fill%3D%22%2325243a%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.3%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22m3.6%204%205.9%202.7h17.6q1.3%200%201.3%201.4v15.8q0%201.4-1.4%201.4h-10q-1.5%200-1.5-1.5v-8H7.6q-1.2%200-1.5-1.2Z%22%20fill%3D%22url(%23rgb)%22%20stroke%3D%22%23242338%22%20stroke-width%3D%221%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M23.3%209.1v3.4q0%201.6-1.6%201.6h-9.5m3.3-3.1-3.4%203.1%203.4%203%22%20fill%3D%22none%22%20stroke%3D%22%2328243a%22%20stroke-width%3D%223.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M23.3%209.1v3.4q0%201.6-1.6%201.6h-9.5m3.3-3.1-3.4%203.1%203.4%203%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E") 2 2;
   }
-  :root, body, dialog, dialog::backdrop { cursor: var(--enter-pointer), auto; }
-  a[href], button:not(:disabled), summary, select, input[type="file"] { cursor: var(--enter-pointer), pointer; }
+  :root, body, dialog, dialog::backdrop { cursor: var(--enter-cursor-override, var(--enter-pointer), auto); }
+  a[href], button:not(:disabled), summary, select, input[type="file"] { cursor: var(--enter-cursor-override, var(--enter-pointer), pointer); }
   textarea, input:not([type]), input:is([type="text"], [type="url"], [type="search"], [type="email"], [type="password"], [type="tel"], [type="number"]), [contenteditable]:not([contenteditable="false"]) { cursor: text; }
   @media (prefers-reduced-motion: no-preference) {
-    :root { animation: enter-pointer-colors 8s steps(1, end) infinite; }
-  }
-  @keyframes enter-pointer-colors {
-    0%, 100% { --enter-pointer: var(--enter-rgb-0); }
-    25% { --enter-pointer: var(--enter-rgb-1); }
-    50% { --enter-pointer: var(--enter-rgb-2); }
-    75% { --enter-pointer: var(--enter-rgb-3); }
+    :root.enter-pointer-active { --enter-cursor-override: none; }
+    :root.enter-pointer-active #enter-mouse-pointer { display: block; }
   }
 }
 .entry-login{width:min(520px,calc(100% - 32px));padding:clamp(22px,6vw,42px);border:1px solid #d5e4d3;border-radius:28px;background:#fbfdf9;color:#19281d;color-scheme:light;box-shadow:0 20px 70px #05140b66}
@@ -527,6 +529,25 @@ button[aria-pressed=true], .primary, .entry-login .primary {
   </dialog>
 </footer>
 </main>
+<svg id="enter-mouse-pointer" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="enter-spectrum" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="22" y2="7" spreadMethod="repeat">
+      <stop offset="0.0000" stop-color="#ff677d"/>
+      <stop offset="0.1429" stop-color="#ffad59"/>
+      <stop offset="0.2857" stop-color="#ffe787"/>
+      <stop offset="0.4286" stop-color="#54e4a4"/>
+      <stop offset="0.5714" stop-color="#55dcf5"/>
+      <stop offset="0.7143" stop-color="#8197ff"/>
+      <stop offset="0.8571" stop-color="#eb91fa"/>
+      <stop offset="1.0000" stop-color="#ff677d"/>
+      <animateTransform attributeName="gradientTransform" type="translate" from="0 0" to="22 7" dur="2.2s" repeatCount="indefinite"/>
+    </linearGradient>
+  </defs>
+  <path d="M1.5 1.5 9 4.8h18.7a3 3 0 0 1 3 3v18.4a3.5 3.5 0 0 1-3.5 3.5H16a3.5 3.5 0 0 1-3.5-3.5v-7.6H6.9a3 3 0 0 1-2.9-2.4Z" fill="#25243a" stroke="#fff" stroke-width="1.3" stroke-linejoin="round"/>
+  <path d="m3.6 4 5.9 2.7h17.6q1.3 0 1.3 1.4v15.8q0 1.4-1.4 1.4h-10q-1.5 0-1.5-1.5v-8H7.6q-1.2 0-1.5-1.2Z" fill="url(#enter-spectrum)" stroke="#242338" stroke-width="1" stroke-linejoin="round"/>
+  <path d="M23.3 9.1v3.4q0 1.6-1.6 1.6h-9.5m3.3-3.1-3.4 3.1 3.4 3" fill="none" stroke="#28243a" stroke-width="3.7" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M23.3 9.1v3.4q0 1.6-1.6 1.6h-9.5m3.3-3.1-3.4 3.1 3.4 3" fill="none" stroke="#fff" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
 <script>
 const animatedWordmark = document.getElementById('animatedWordmark');
 const originalWordmark = document.getElementById('shopLogo');
@@ -2866,6 +2887,84 @@ function startFlipClocks() {
   document.addEventListener('visibilitychange', () => tick(false));
 }
 startFlipClocks();
+function startEnterPointer() {
+  const root = document.documentElement;
+  const pointer = document.getElementById('enter-mouse-pointer');
+  const motion = matchMedia('(any-hover: hover) and (any-pointer: fine) and (prefers-reduced-motion: no-preference) and (forced-colors: none)');
+  const activeClass = 'enter-pointer-active';
+  let target = null, active = false, positioned = false, frame = 0;
+  let x = 0, y = 0;
+
+  function hide() {
+    if (active) root.classList.remove(activeClass);
+    active = false;
+    target = null;
+  }
+
+  function leave() {
+    positioned = false;
+    hide();
+  }
+
+  function paint(element) {
+    if (!(element instanceof Element) || element.closest('iframe, object, embed')) {
+      hide();
+      return;
+    }
+    if (element !== target) {
+      const cursor = getComputedStyle(element).cursor;
+      const useEnter = cursor.includes('rainbow-enter') || (active && cursor === 'none');
+      if (useEnter) {
+        const host = element.closest('dialog[open]') || document.body;
+        if (pointer.parentNode !== host) host.append(pointer);
+        if (!active) root.classList.add(activeClass);
+        active = true;
+      } else {
+        hide();
+      }
+      target = element;
+    }
+    if (active) pointer.style.transform = 'translate3d(' + (x - 2) + 'px,' + (y - 2) + 'px,0)';
+  }
+
+  function move(event) {
+    if (event.pointerType !== 'mouse' || !motion.matches) {
+      leave();
+      return;
+    }
+    x = event.clientX;
+    y = event.clientY;
+    positioned = true;
+    paint(event.target);
+  }
+
+  function refresh() {
+    if (!positioned || frame) return;
+    frame = requestAnimationFrame(() => {
+      frame = 0;
+      if (positioned) {
+        target = null;
+        paint(document.elementFromPoint(x, y));
+      }
+    });
+  }
+
+  document.addEventListener('pointermove', move, {capture:true, passive:true});
+  document.addEventListener('pointerover', move, {capture:true, passive:true});
+  document.addEventListener('pointerout', event => {
+    if (!event.relatedTarget || event.relatedTarget.closest?.('iframe, object, embed')) leave();
+  }, true);
+  document.addEventListener('pointercancel', leave, true);
+  window.addEventListener('blur', leave);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) leave(); });
+  document.addEventListener('dragstart', leave, true);
+  document.addEventListener('scroll', refresh, {capture:true, passive:true});
+  document.addEventListener('toggle', refresh, true);
+  document.addEventListener('close', refresh, true);
+  window.addEventListener('resize', refresh);
+  motion.addEventListener('change', leave);
+}
+startEnterPointer();
 </script>
 <!-- Firebase setup
 1. Create a Firebase web app and paste its Web SDK configuration into firebaseConfig above.
