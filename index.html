@@ -140,9 +140,10 @@ main .typewriter textarea{color:#29251d;background:var(--paper)}
 <dialog class="entry-login" id="loginGate" aria-labelledby="loginGateTitle">
   <div class="brand">타건실 · BOOUNGYEE</div>
   <h2 id="loginGateTitle">타건실에 로그인</h2>
-  <p>Google 계정으로 로그인하면 타건실에 입장할 수 있어요.</p>
+  <p id="entryLoginHint">로그인은 나중에 해도 돼. 키보드 검사와 게임은 바로 즐기고, 커뮤니티에 글을 올릴 때 로그인해 줘.</p>
   <div class="controls">
     <button class="primary" id="entryGoogleLogin" disabled>Google 계정으로 계속</button>
+    <button id="entryGuest" type="button">나중에 로그인</button>
     <button id="entryPrivacy" aria-haspopup="dialog">개인정보 처리방침</button>
   </div>
   <output id="entryLoginStatus" aria-live="polite"></output>
@@ -247,7 +248,7 @@ main .typewriter textarea{color:#29251d;background:var(--paper)}
       <div id="photoMatches" aria-live="polite"></div>
       <small>발행하면 제목, 본문, 사진이 공개돼.</small>
       <button type="button" id="previewArticle">신문 미리보기</button>
-      <button id="postArticle" class="primary" disabled>커뮤니티에 공개 발행</button>
+      <button id="postArticle" class="primary" formnovalidate>커뮤니티에 공개 발행</button>
     </form>
     <div id="articlePreview" hidden></div>
   </details>
@@ -305,7 +306,7 @@ main .typewriter textarea{color:#29251d;background:var(--paper)}
 <output id="soundStatus" aria-live="polite"></output>
 </details>
 <details id="customDetails"><summary>내 글 추가</summary>
-<form id="customForm"><input id="customTitle" aria-label="글 제목" placeholder="제목" required maxlength="80"><textarea id="customText" aria-label="글 본문" placeholder="직접 쓴 글이나 사용할 수 있는 글을 붙여 넣어" maxlength="15000" required></textarea><small>공개 업로드를 하면 다른 사람도 제목과 본문을 보고 타자 연습에 사용할 수 있어.</small><div class="controls"><button type="submit">이 브라우저에 저장</button><button type="button" id="publishPost" class="primary" disabled>Google 로그인 후 공개 업로드</button><button type="button" id="googleSignOut" hidden>로그아웃</button></div><output id="communityStatus" aria-live="polite"></output></form>
+<form id="customForm"><input id="customTitle" aria-label="글 제목" placeholder="제목" required maxlength="80"><textarea id="customText" aria-label="글 본문" placeholder="직접 쓴 글이나 사용할 수 있는 글을 붙여 넣어" maxlength="15000" required></textarea><small>공개 업로드를 하면 다른 사람도 제목과 본문을 보고 타자 연습에 사용할 수 있어.</small><div class="controls"><button type="submit">이 브라우저에 저장</button><button type="button" id="publishPost" class="primary">Google 로그인 후 공개 업로드</button><button type="button" id="googleSignOut" hidden>로그아웃</button></div><output id="communityStatus" aria-live="polite"></output></form>
 </details>
 </section>
 <section id="wordFall" class="panel" aria-labelledby="wordFallTitle" hidden>
@@ -2216,9 +2217,9 @@ async function readArticlePhoto(file) {
     return image;
   } finally { bitmap.close(); }
 }
-async function articleDraft() {
+async function articleDraft({preview = false} = {}) {
   const nickname = profileName;
-  if (!nickname) throw new Error('상단 원형 프로필에서 닉네임을 먼저 설정해줘.');
+  if (!nickname && !preview) throw new Error('상단 원형 프로필에서 닉네임을 먼저 설정해줘.');
   const enteredTitle = $('postTitle').value.trim(), text = $('postText').value.trim().normalize('NFC');
   const title = enteredTitle && $('newsPostType').value === 'suggestion' ? '[기능 제안] '+enteredTitle : enteredTitle;
   if (!title || !text || title.length > 80 || text.length > 10000) throw new Error('제목 80자, 본문 10,000자 이내로 입력해줘.');
@@ -2368,7 +2369,7 @@ function showFeaturedNews(article,open) {
 showFeaturedNews(null);
 $('previewArticle').onclick = async ()=>{
   try {
-    const article = await articleDraft();
+    const article = await articleDraft({preview:true});
     $('articlePreview').replaceChildren(articleCard(article));
     $('articlePreview').hidden = false;
   } catch (error) { $('newsStatus').textContent = error.message; }
@@ -2387,20 +2388,25 @@ const loginGate = $('loginGate');
 const entryGoogleLogin = $('entryGoogleLogin');
 const entryLoginStatus = $('entryLoginStatus');
 let introShown = false;
-function enterAfterLogin() {
+function continueToStudio() {
   if (loginGate.open) loginGate.close();
   if (!introShown) {
     introShown = true;
     musicGate.showModal();
   }
 }
-function requireEntryLogin() {
-  if (musicGate.open) musicGate.close();
-  setBackgroundMusic(false);
+const welcomeHint = $('entryLoginHint').textContent;
+function showLoginGate(forPost = false) {
+  $('loginGateTitle').textContent = forPost ? '글을 올리려면 로그인해 줘' : '타건실에 로그인';
+  $('entryLoginHint').textContent = forPost
+    ? '커뮤니티에 공개하려면 Google 계정으로 로그인해 줘. 작성한 내용은 이 화면에 그대로 있어.'
+    : welcomeHint;
+  $('entryGuest').textContent = forPost ? '계속 작성하기' : '나중에 로그인';
   if (!loginGate.open) loginGate.showModal();
 }
+$('entryGuest').onclick = continueToStudio;
 $('entryPrivacy').onclick = ()=>$('privacyDialog').showModal();
-loginGate.oncancel = event=>event.preventDefault();
+loginGate.oncancel = event=>{ event.preventDefault(); continueToStudio(); };
 const photoLookupEnabled = false;
 let lookupPhotoPages;
 $('postPhoto').onchange = ()=>{
@@ -2439,21 +2445,20 @@ async function findArticlePhotoSource() {
 $('findPhotoSource').onclick = findArticlePhotoSource;
 const siteGoogleLogin = $('siteGoogleLogin');
 $('openPrivacy').onclick = ()=>$('privacyDialog').showModal();
-siteGoogleLogin.onclick = ()=>{
-  openNewsEditor();
-  $('newsStatus').focus();
-};
+siteGoogleLogin.onclick = ()=>showLoginGate();
+$('newsForm').onsubmit = event=>{ event.preventDefault(); showLoginGate(true); };
+$('publishPost').onclick = ()=>showLoginGate(true);
 async function connectCommunity() {
   const status = $('communityStatus');
   const publish = $('publishPost');
   const logout = $('googleSignOut');
+  showLoginGate();
   if (!firebaseConfig || !['http:','https:'].includes(location.protocol)) {
-    enterAfterLogin();
+    entryLoginStatus.textContent = '이 미리보기에서는 나중에 로그인을 눌러 입장해 줘. Google 로그인은 공개 사이트에서 할 수 있어.';
     status.textContent = '공개 업로드는 Firebase가 연결된 웹 주소에서 사용할 수 있어.';
     $('newsStatus').textContent = 'Google 로그인과 공개 기사 목록은 Firebase를 연결하면 열려. 기사 미리보기는 지금도 할 수 있어.';
     return;
   }
-  requireEntryLogin();
 
   const sdk = 'https://www.gstatic.com/firebasejs/13.4.0/';
   const [appSdk, authSdk, dbSdk] = await Promise.all([
@@ -2521,15 +2526,14 @@ async function connectCommunity() {
     }
     entryGoogleLogin.disabled = false;
     entryLoginStatus.textContent = '';
-    if (user) enterAfterLogin();
-    else requireEntryLogin();
+    if (user) continueToStudio();
     publish.textContent = user ? '공개 업로드' : 'Google 로그인 후 공개 업로드';
     publish.disabled = false;
     logout.hidden = !user;
     $('newsLogin').hidden = Boolean(user);
     $('newsLogin').disabled = false;
     $('newsLogout').hidden = !user;
-    $('postArticle').disabled = !user;
+    $('postArticle').formNoValidate = !user;
     siteGoogleLogin.textContent = user ? '커뮤니티 계정' : 'Google 로그인';
   });
   $('newsLogin').onclick = async ()=>{
@@ -2546,9 +2550,9 @@ async function connectCommunity() {
     catch { $('newsStatus').textContent = '로그아웃에 실패했어.'; }
   };
   siteGoogleLogin.onclick = ()=>{
+    if (!auth.currentUser) return showLoginGate();
     openNewsEditor();
-    if (!auth.currentUser) $('newsLogin').click();
-    else $('newsLogout').focus();
+    $('newsLogout').focus();
   };
   const articleQuery = dbSdk.query(articles,dbSdk.orderBy('createdAt','desc'),dbSdk.limit(24));
   const openedArticles = new Set();
@@ -2656,7 +2660,7 @@ async function connectCommunity() {
   $('newsForm').onsubmit = async event=>{
     event.preventDefault();
     const user = auth.currentUser;
-    if (!user) return;
+    if (!user) return showLoginGate(true);
     $('postArticle').disabled = true;
     try {
       const article = await articleDraft();
@@ -2670,13 +2674,14 @@ async function connectCommunity() {
       $('newsStatus').textContent = '기사를 공개 발행했어. 공개 기사 보기에서 확인할 수 있어.';
     } catch (error) {
       $('newsStatus').textContent = error.code ? '기사를 발행하지 못했어. 잠시 후 다시 시도해줘.' : error.message;
-    } finally { $('postArticle').disabled = !auth.currentUser; }
+    } finally { $('postArticle').disabled = false; }
   };
   logout.onclick = async ()=>{
     try { await authSdk.signOut(auth); }
     catch { status.textContent = '로그아웃에 실패했어. 잠시 후 다시 시도해줘.'; }
   };
   publish.onclick = async ()=>{
+    if (!auth.currentUser) return showLoginGate(true);
     const title = $('customTitle').value.trim(), text = $('customText').value.trim().normalize('NFC');
     if (!title || !text || title.length > 80 || text.length > 15000) {
       status.textContent = '제목은 80자, 본문은 15,000자 이내로 입력해줘.';
@@ -2684,11 +2689,6 @@ async function connectCommunity() {
     }
     publish.disabled = true;
     try {
-      if (!auth.currentUser) {
-        await authSdk.signInWithPopup(auth,provider);
-        status.textContent = '로그인했어. 공개할 글을 확인한 뒤 공개 업로드를 눌러줘.';
-        return;
-      }
       status.textContent = '글을 올리는 중이야.';
       const post = await dbSdk.addDoc(posts,{title,text,owner:auth.currentUser.uid,createdAt:dbSdk.serverTimestamp()});
       addPublicPassage({id:post.id,data:()=>({title,text})});
