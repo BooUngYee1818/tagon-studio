@@ -3,36 +3,46 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#222c22">
+<meta name="theme-color" content="#394536">
+<meta name="format-detection" content="telephone=no">
 <title>타건샵 · 공사 중</title>
+<link rel="stylesheet" href="./shop-shutter.css">
+<script src="./shop-shutter.js" defer></script>
 <style>
-:root{color-scheme:dark;font-family:system-ui,"Malgun Gothic",sans-serif;background:#222c22;color:#eeeeda}
+:root{color-scheme:dark;font-family:system-ui,"Malgun Gothic",sans-serif;background:#1e271f;color:#f5f1df}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:clamp(16px,5vw,60px)}
-main{width:min(100%,700px)}
-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
-h1{margin:0;color:#edf1dc;font-size:clamp(23px,4vw,32px);letter-spacing:-.06em}
-.back{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;color:#e0e7c9;text-decoration:underline;text-underline-offset:4px;font-weight:650}
-.back:focus-visible{outline:3px solid #ffce69;border-radius:5px}
-.frame{position:relative;isolation:isolate;display:grid;place-items:center;overflow:hidden;min-height:clamp(270px,54vw,390px);padding:30px 15px 24px;border:solid #111b15;border-width:15px 9px 10px;border-radius:9px 9px 3px 3px;background:#18221c;box-shadow:0 0 0 1px #65705d,0 14px 32px #0d150d66}
-.frame::before,.frame::after{content:"";position:absolute;z-index:2;inset:0 auto 0 0;width:7px;background:linear-gradient(90deg,#18211caa,transparent);pointer-events:none}
-.frame::after{inset:0 0 0 auto;transform:scaleX(-1)}
-.door{position:absolute;inset:0;z-index:-1;background:repeating-linear-gradient(to bottom,#72816e 0,#657460 3px,#52614f 6px,#465541 22px,#364536 25px,#233124 27px,#7c8874 29px);border-bottom:8px solid #29362b;box-shadow:inset 0 9px 12px #16211977}
-.notice{position:relative;max-width:100%;padding:clamp(22px,5vw,40px) clamp(14px,5vw,46px);text-align:center;background:#eee8cf;color:#292e24;border:1px solid #b5af94;border-radius:4px;box-shadow:0 4px 0 #2b33294d,0 9px 16px #101b1240;overflow-wrap:anywhere;word-break:keep-all}
-.notice::before,.notice::after{content:"";position:absolute;top:9px;width:5px;height:5px;border-radius:50%;background:#68705b;box-shadow:inset 0 1px 1px #2e392c}
-.notice::before{left:11px}.notice::after{right:11px}
-h2{margin:0 0 .42em;line-height:1.25;font-size:clamp(22px,5vw,38px);letter-spacing:-.055em}
-p{margin:0;font-size:clamp(15px,3.1vw,21px);line-height:1.6}
-@media(prefers-reduced-motion:no-preference){.door{animation:close .62s cubic-bezier(.4,0,.26,1) both}.notice{animation:appear .25s .45s both}@keyframes close{from{transform:translateY(-100%)}to{transform:translateY(0)}}@keyframes appear{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:translateY(0)}}}
+body{margin:0}
+.shop-front{position:relative;isolation:isolate;overflow:hidden;min-height:100vh;min-height:max(100dvh,360px)}
+.shop-header{position:absolute;inset:0 0 auto;z-index:3;display:flex;justify-content:space-between;align-items:center;gap:8px;height:var(--lintel);padding:4px clamp(16px,4vw,48px);color:#fff8e7;background:linear-gradient(0deg,#2f171864,#381b1966);text-shadow:0 1px 3px #2c1919}
+h1{margin:0;font-size:clamp(19px,3vw,27px);letter-spacing:-.055em}
+a,button{font:inherit;color:inherit}
+a:focus-visible,button:focus-visible{outline:3px solid #ffdb82;outline-offset:2px}
+.back,.replay{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 10px;font-size:14px;font-weight:650}
+.back{text-underline-offset:4px}
+.shop-door{display:grid;place-items:center;padding:65px 20px 49px}
+.paper{position:relative;width:min(100%,420px);margin:0;transform:rotate(-2deg);color:#332f28;background:linear-gradient(104deg,#f4eedc,#fffcef 52%,#f5eedb);border:1px solid #d4cbb4;padding:clamp(20px,4vw,35px) clamp(15px,4vw,32px) clamp(17px,3vw,25px);text-align:center;box-shadow:1px 4px 3px #19221b55,3px 14px 19px #1c251c4d}
+.paper::before,.paper::after{content:"";position:absolute;top:-8px;height:21px;width:clamp(48px,12vw,78px);background:#d7c792b8;border-inline:2px dotted #ad9b6f55;box-shadow:0 1px 1px #0002}
+.paper::before{left:0;transform:rotate(-22deg)}.paper::after{right:0;transform:rotate(19deg)}
+.paper h2{margin:0;color:#9e2b20;line-height:1.12;font-size:clamp(43px,9vw,79px);font-weight:950;letter-spacing:.035em}
+.phone{display:block;margin:10px 0 13px;border-top:3px solid #9e332a;border-bottom:1px solid #b4a995;padding:8px 0 12px;font-family:Arial,"Malgun Gothic",sans-serif;font-size:clamp(22px,5.2vw,39px);font-variant-numeric:tabular-nums;font-weight:750;line-height:1.1;letter-spacing:-.025em;white-space:nowrap}
+.note{margin:0;font-size:clamp(14px,2.7vw,17px);line-height:1.55;word-break:keep-all}
+.replay{position:absolute;right:clamp(16px,4vw,48px);bottom:14px;z-index:3;background:#273428;color:#ebeeda;border:1px solid #9fa78f;border-radius:4px;cursor:pointer}
+[hidden]{display:none!important}
+@media(max-height:460px){.shop-door{padding-block:57px 40px}.paper{padding-block:12px}.paper h2{font-size:42px}.phone{margin:6px 0;padding-block:6px}.replay{bottom:5px}}
 </style>
 </head>
 <body>
-<main>
-  <header><h1>타건샵</h1><a class="back" href="./index.html">← 타건실로 돌아가기</a></header>
-  <section class="frame" aria-labelledby="closed-title">
-    <div class="door" aria-hidden="true"></div>
-    <div class="notice"><h2 id="closed-title">아직 비활성화 중이야.....</h2><p>조만간 더 공사해서 돌아올게</p></div>
-  </section>
+<main class="shop-front" data-shop-landing>
+  <header class="shop-header"><h1>타건샵</h1><a class="back" href="./index.html">← 타건실로 돌아가기</a></header>
+  <div class="shop-door">
+    <section class="paper" aria-labelledby="lease-heading">
+      <h2 id="lease-heading">임대문의</h2>
+      <p class="phone">010-2398-44585</p>
+      <p class="note">아직 비활성화 중이야.....<br>조만간 더 공사해서 돌아올게</p>
+    </section>
+  </div>
+  <div class="shop-rails" aria-hidden="true"></div>
+  <button class="replay" data-replay type="button" hidden>셔터 다시 닫기</button>
 </main>
 <script type="application/json" id="tagon-shop-catalog">{"version":1,"products":[]}</script>
 <script>
