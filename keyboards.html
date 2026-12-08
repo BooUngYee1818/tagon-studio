@@ -109,6 +109,10 @@ a:focus-visible,button:focus-visible{outline:3px solid #ffdb82;outline-offset:2p
 .creator-footer .video-screen iframe {display:block;width:min(100%,356px);aspect-ratio:16/9;min-height:200px;border:0;border-radius:12px}
 .creator-footer .video-status {margin:6px 0 0}
 .creator-footer .video-status:empty {display:none}
+.creator-footer .admin-entrance {flex:0 0 100%;border-top:1px solid #56614d;padding-top:8px}
+.admin-entrance summary {width:fit-content;min-height:36px;line-height:36px;color:#d0dfa4;cursor:pointer}
+.admin-entrance p {margin:0 0 6px}
+.creator-footer .admin-entrance a {display:inline-block;border:1px solid #819267;border-radius:6px;padding:7px 13px;font-weight:700}
 .shop-front + .creator-footer {width:min(976px,calc(100% - 40px));margin:18px auto 0;padding-bottom:28px}
 body:has(.shop-front) {background:#252f23}
 @media(max-width:520px){
@@ -116,13 +120,15 @@ body:has(.shop-front) {background:#252f23}
   .creator-footer .owl-animation {display:block;max-width:100%}
 }
 
+.shop-header nav {display:flex;align-items:center;gap:clamp(4px,2vw,18px)}
+.shop-header nav a {font-size:clamp(12px,2.8vw,14px)}
 </style>
 <link rel="stylesheet" href="./enter-pointer.css">
 <script defer src="./enter-pointer.js"></script>
 </head>
 <body>
 <main class="shop-front" data-shop-landing>
-  <header class="shop-header"><h1>타건샵</h1><a class="back" href="./index.html">← 타건실로 돌아가기</a></header>
+  <header class="shop-header"><h1>타건샵</h1><nav aria-label="타건샵 메뉴"><a href="#admin-entrance">관리자 입구</a><a class="back" href="./index.html">← 타건실로 돌아가기</a></nav></header>
   <div class="shop-door">
     <section class="paper" aria-labelledby="lease-heading">
       <h2 id="lease-heading">임대문의</h2>
@@ -157,6 +163,11 @@ body:has(.shop-front) {background:#252f23}
     <p class="donation-coffee">후원금은 커피 마시게 해주세요. ☕</p>
   </figure>
   <p class="privacy-note">타자 입력은 이 브라우저에서 처리해. 공개 업로드를 선택한 글만 서버로 보내.</p>
+  <details class="admin-entrance" id="admin-entrance">
+    <summary>관리자 입구</summary>
+    <p>관리자 PC에서 <code>start.cmd</code>를 실행한 뒤, 아래 버튼을 누르고 Google 관리자 계정으로 로그인해 줘.</p>
+    <a href="http://localhost:59721/admin">내 PC에서 관리자 화면 열기 ↗</a>
+  </details>
 </footer>
 
 <script type="application/json" id="tagon-shop-catalog">{"version":1,"products":[]}</script>
@@ -257,6 +268,13 @@ startFlipClocks();
 </script>
 <script>
 (() => {
+  const adminEntrance = document.getElementById('admin-entrance');
+  function openAdminGuide() {
+    if (location.hash === '#admin-entrance') adminEntrance.open = true;
+  }
+  openAdminGuide();
+  window.addEventListener('hashchange', openAdminGuide);
+  document.querySelector('a[href="#admin-entrance"]')?.addEventListener('click', () => { adminEntrance.open = true; });
   const player = document.querySelector('#studio-footer #musicPlayer');
   const status = player.querySelector('.video-status');
   const videos = Array.from(player.querySelectorAll('a'), link => new URL(link.href).searchParams.get('v'));
