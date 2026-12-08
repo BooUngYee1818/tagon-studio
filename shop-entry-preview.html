@@ -315,10 +315,8 @@ body:has(.shop-front) {background:#252f23}
   --door-width:clamp(128px,39vw,480px);
   position:absolute; transform-origin:50% 54%;
 }
-.opening-shutter :is(.shop-door,.shop-rails) {
-  inset-inline:calc((100% - var(--door-width)) / 2);
-}
-.opening-shutter .shop-door { display: grid; place-items: center; z-index:1; }
+.opening-shutter .shop-door { inset:0; display:grid; place-items:center; z-index:3; }
+.opening-shutter .shop-rails { inset-inline:0; }
 .shop-glass-frame {
   position:absolute; inset:var(--lintel) var(--jamb) 0; display:grid;
   grid-template-columns:minmax(0,1fr) var(--door-width) minmax(0,1fr);
@@ -426,7 +424,6 @@ html.at-shop-door { overflow: hidden; }
 .night-links {display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
 .night-links :is(a,button) {color:#304132;background:transparent;padding:.45em;font:650 14px/1.4 system-ui}
 .night-links button {border:1px solid currentColor;border-radius:5px}
-.opening-shutter.is-night :is(.shop-rails,.shop-door) {inset-inline:var(--jamb)}
 .opening-shutter.is-night .door-notice {padding:clamp(18px,4vw,36px);background:#f3e9ce;border:1px solid #a59465;box-shadow:1px 5px 12px #2d261955}
 .opening-shutter [hidden] {display:none!important}
 @media (prefers-reduced-motion: no-preference) {
@@ -621,7 +618,7 @@ html.at-shop-door { overflow: hidden; }
       onReady({target}) {
         if (activeFrame !== frame || !hours.refresh()) return;
         target.setVolume(shopVolume);
-        target.unMute();
+        target.mute();
         target.loadPlaylist(videos);
         target.setLoop(true);
       },
@@ -629,6 +626,8 @@ html.at-shop-door { overflow: hidden; }
         if (activeFrame !== frame) return;
         if (data === 1) {
           if (!hours.refresh()) return;
+          target.setVolume(shopVolume);
+          target.unMute();
           status.textContent = '';
           needsGesture = false;
         }
@@ -648,7 +647,7 @@ html.at-shop-door { overflow: hidden; }
     if (frame || !canEmbed) return;
     frame = document.createElement('iframe');
     const embed = new URL('https://www.youtube-nocookie.com/embed/' + videos[0]);
-    embed.search = new URLSearchParams({enablejsapi:'1', playsinline:'1', origin:location.origin,
+    embed.search = new URLSearchParams({enablejsapi:'1', autoplay:'1', playsinline:'1', origin:location.origin,
       playlist:videos.slice(1).join(','), loop:'1', controls:'0', disablekb:'1', fs:'0', mute:'1'});
     frame.title = '타건샵 배경음악 · YouTube';
     frame.tabIndex = -1;

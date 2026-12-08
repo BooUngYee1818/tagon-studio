@@ -70,3 +70,5 @@
     96%, 100% { transform: translateY(0); }
   }
 }
+
+.shop-departure > .shop-door { inset:0; z-index:3 }
