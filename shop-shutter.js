@@ -65,11 +65,43 @@
   window.addEventListener('pagehide', cleanUp);
 
   if (shopLink) {
-    shopLink.addEventListener('click', event => {
+    let entering = false, checking;
+    // The publisher puts the open flag before the embedded product artwork.
+    // Read just the start of the actual destination, including on hosts that ignore Range.
+    function checkEntrance() {
+      if (checking) return checking;
+      checking = (async () => {
+        const response = await fetch(shopLink.href, {headers:{Range:'bytes=0-1023'},cache:'no-cache',signal:AbortSignal.timeout(1800)});
+        if (!response.ok || !response.body) return false;
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        let head = '';
+        try {
+          while (head.length < 1024 && !head.includes('<title>')) {
+            const {value,done} = await reader.read();
+            if (done) break;
+            head += decoder.decode(value.subarray(0,1024),{stream:true});
+          }
+          return head.includes('<meta name="tagon-shop-state" content="open">');
+        } finally { reader.cancel().catch(()=>{}); }
+      })().catch(()=>false);
+      const current = checking;
+      current.finally(()=>setTimeout(()=>{if(checking===current) checking=null;},5000));
+      return checking;
+    }
+    shopLink.addEventListener('pointerenter',checkEntrance);
+    shopLink.addEventListener('focus',checkEntrance);
+    window.addEventListener('pageshow',()=>{entering=false;});
+    shopLink.addEventListener('click', async event => {
       if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
-      if (overlay) return;
+      if (entering || overlay) return;
+      entering = true;
       const destination = shopLink.href;
+      if (soundEnabled()) {
+        try { const Audio=window.AudioContext||window.webkitAudioContext; audio ||= new Audio(); audio.resume().catch(()=>{}); } catch {}
+      }
+      if (await checkEntrance()) { location.assign(destination); return; }
       overlay = document.createElement('div');
       overlay.className = 'shop-departure';
       overlay.setAttribute('aria-hidden', 'true');
