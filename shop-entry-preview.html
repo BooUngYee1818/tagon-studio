@@ -433,6 +433,12 @@ html.at-shop-door { overflow: hidden; }
   .entering-shop .shop-glass-door { animation: swing-glass 1.07s 1.52s cubic-bezier(.34,.04,.27,1) both; }
   .entering-shop .shop-departure { animation: pass-doorway .85s 2.33s cubic-bezier(.38,.06,.6,1) both; }
   .entering-shop .opening-shutter::after { animation: entrance-shadow 3.18s ease-out both; }
+  .leaving-shop .studio { animation:walk-inside 3.18s cubic-bezier(.23,.52,.26,1) reverse both; }
+  .leaving-shop .opening-shutter .shop-door { animation:raise-door 1.18s 2s cubic-bezier(.45,.04,.34,1) reverse both; }
+  .leaving-shop .shop-glass-door { animation:swing-glass 1.07s .59s cubic-bezier(.34,.04,.27,1) reverse both; }
+  .leaving-shop .shop-departure { animation:pass-doorway .85s cubic-bezier(.38,.06,.6,1) reverse both; }
+  .leaving-shop .open-neon { animation:light-open-sign .18s 1.82s reverse both; }
+  .leaving-shop .opening-shutter::after { animation:entrance-shadow 3.18s ease-out reverse both; }
   @keyframes swing-glass { from {transform:rotateY(0)} to {transform:rotateY(85deg)} }
   @keyframes raise-door {
     0%,5% { transform: translateY(0); }
@@ -793,8 +799,8 @@ startEnterPointer();
   const nightLinks = gate.querySelector('.night-links');
   const shutter = gate.querySelector('.shop-door');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  let started = false, timer, audio, shopOpen;
-  function playEntrance(ctx) {
+  let started = false, timer, audio, shopOpen, leaving = false;
+  function playDoorSound(ctx, reverse = false) {
     const rate = 24000, duration = 1.18;
     const hingeStart = 1.52, hingeDuration = 1.01;
     const buffer = ctx.createBuffer(1, Math.ceil(rate * (hingeStart + hingeDuration)), rate);
@@ -820,12 +826,13 @@ startEnterPointer();
       const envelope = Math.sin(Math.PI * progress) ** 2 * (.72 + .28 * Math.cos(49 * t));
       out[i] = envelope * (.076 * Math.sin(phase) + .036 * Math.sin(2 * phase) + .018 * Math.sin(3 * phase));
     }
+    if (reverse) out.reverse();
     const source = ctx.createBufferSource();
     source.buffer = buffer;
     const volume = ctx.createGain();
     volume.gain.value = .3;
     source.connect(volume).connect(ctx.destination);
-    source.start();
+    source.start(ctx.currentTime + (reverse ? .65 : 0));
     source.onended = () => { source.disconnect(); volume.disconnect(); };
   }
   function finish() {
@@ -862,7 +869,7 @@ startEnterPointer();
         if (!shopOpen || gate.hidden || context!==audio || context.state!=='running' || audioPlayed) return;
         audioPlayed = true;
         begin();
-        playEntrance(audio);
+        playDoorSound(audio);
       }).catch(() => { if (fromClick) begin(); });
     } catch { if (fromClick) begin(); }
   }
@@ -875,7 +882,7 @@ startEnterPointer();
     const launchNotice = window.tagonShopHours.launchNotice();
     nightTitle.textContent = launchNotice || '영업 종료';
     gate.classList.toggle('is-before-launch',Boolean(launchNotice));
-    if(open===shopOpen) return;
+    if(leaving || open===shopOpen) return;
     shopOpen=open;
     clearTimeout(timer);
     releaseSound();
@@ -896,7 +903,43 @@ startEnterPointer();
   enter.addEventListener('click',()=>arrive(true));
   gate.addEventListener('animationend', event => { if(event.animationName === 'pass-doorway') finish(); });
   gate.addEventListener('keydown',event=>{if(event.key==='Escape')finish();});
-  window.addEventListener('pagehide',()=>{finish();releaseSound();});
+  main.addEventListener('click', event => {
+    const link = event.target.closest('a[href]');
+    if (!link || !shopOpen || !gate.hidden || reduced.matches || event.defaultPrevented ||
+        event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey ||
+        (link.target && link.target !== '_self') || link.hasAttribute('download')) return;
+    const home = new URL(link.href);
+    const studio = new URL(gate.querySelector('.night-links a').href);
+    if (home.origin !== studio.origin || home.pathname !== studio.pathname) return;
+    event.preventDefault();
+    leaving = true;
+    gate.hidden = false;
+    gate.inert = true;
+    main.inert = true;
+    root.classList.add('at-shop-door','leaving-shop');
+    try {
+      const Audio = window.AudioContext || window.webkitAudioContext;
+      const context = audio = new Audio();
+      context.resume().then(() => {
+        if (leaving && context.state === 'running') {
+          // Match closing audio to the reversed hinge and shutter timings.
+          playDoorSound(context,true);
+        }
+      }).catch(() => {});
+    } catch { /* The exit animation also works without audio. */ }
+    timer = setTimeout(() => location.assign(home.href), 3250);
+  });
+  window.addEventListener('pagehide',()=>{
+    if (leaving) {
+      clearTimeout(timer);
+      leaving = false;
+      gate.hidden = true;
+      gate.inert = false;
+      main.inert = false;
+      root.classList.remove('at-shop-door','leaving-shop');
+    } else finish();
+    releaseSound();
+  });
   if (document.referrer && new URL(document.referrer).origin === location.origin) arrive(false);
 })();
 </script><script>(()=>{
