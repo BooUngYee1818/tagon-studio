@@ -72,3 +72,4 @@
 }
 
 .shop-departure > .shop-door { inset:0; z-index:3 }
+.shop-departure::before { z-index:4 }
