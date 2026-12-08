@@ -837,7 +837,7 @@ startEnterPointer();
     source.onended = () => { source.disconnect(); volume.disconnect(); };
   }
   function finish() {
-    if (gate.hidden || !shopOpen) return;
+    if (gate.hidden || !shopOpen || leaving) return;
     clearTimeout(timer);
     const restoreFocus = gate.contains(document.activeElement);
     root.classList.remove('at-shop-door','entering-shop');
