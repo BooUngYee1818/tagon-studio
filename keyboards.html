@@ -800,6 +800,12 @@ startEnterPointer();
   const nightLinks = gate.querySelector('.night-links');
   const shutter = gate.querySelector('.shop-door');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  let closedOnArrival = false;
+  try {
+    const age = Date.now() - Number(sessionStorage.getItem('tagon-shutter-arrival'));
+    closedOnArrival = age >= 0 && age < 30000;
+    sessionStorage.removeItem('tagon-shutter-arrival');
+  } catch { /* Direct visits can use the storefront animation. */ }
   let started = false, timer, audio, shopOpen, leaving = false;
   function playDoorSound(ctx, reverse = false) {
     const rate = 24000, duration = 1.18;
@@ -896,7 +902,8 @@ startEnterPointer();
     gate.setAttribute('aria-label',open?'타건샵 입구':nightTitle.textContent);
     enter.hidden=!open;
     nightTitle.hidden=nightLinks.hidden=open;
-    shutter.classList.toggle('is-closing',!open);
+    shutter.classList.toggle('is-closing',!open && !closedOnArrival);
+    closedOnArrival = false;
     if(!open) nightTitle.focus({preventScroll:true});
   }
   syncHours(window.tagonShopHours.refresh());
