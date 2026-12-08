@@ -82,7 +82,12 @@
             if (done) break;
             head += decoder.decode(value.subarray(0,1024),{stream:true});
           }
-          return head.includes('<meta name="tagon-shop-state" content="open">');
+          const state = head.match(/<meta name="tagon-shop-state" content="([^"]+)">/)?.[1];
+          if (state === 'open') return true;
+          const hour = 3600000;
+          const now = Date.now();
+          return now >= Date.parse(state + 'T08:00:00+09:00') &&
+            (now + 9 * hour) % (24 * hour) >= 8 * hour;
         } finally { reader.cancel().catch(()=>{}); }
       })().catch(()=>false);
       const current = checking;
@@ -137,3 +142,4 @@
     play();
   });
 })();
+
