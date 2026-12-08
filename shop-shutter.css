@@ -103,3 +103,66 @@
 .shop-departure > .shop-door { display:grid;place-items:center }
 
 .shop-departure > .shop-rails {z-index:4}
+
+.shop-door .lease-note {
+  width:min(330px,78vw,57vh);aspect-ratio:auto;gap:0;padding:clamp(12px,3vw,25px) 0 0;
+  background:#fcfaf2;transform:rotate(-.4deg);
+}
+.shop-door .lease-note strong {
+  margin:0 0 .26em;color:#ad2926;
+  font:800 clamp(25px,9vw,51px)/1.08 system-ui,"Malgun Gothic",sans-serif;
+  letter-spacing:-.065em;
+}
+.shop-door .lease-note .lease-contact {
+  display:block;box-sizing:border-box;width:100%;padding:.24em .22em .29em;
+  color:#fff1a0;background:#243e7d;border:0;
+  font-size:clamp(17px,6vw,34px);line-height:1.2;font-variant-numeric:tabular-nums;
+}
+.shop-door .lease-note .opening-date {
+  box-sizing:border-box;width:100%;padding:.50em .25em .60em;
+  color:#312816;background:#f4cd62;border-top:1px solid #bb9848;
+  font-size:clamp(11px,3.2vw,16px);line-height:1.24;
+}
+.shop-door .lease-note .opening-date b {
+  display:block;min-height:0;margin:.10em 0 0;padding:0;color:#4c2822;background:none;
+  font-size:1.6em;line-height:1.15;
+}
+
+.shop-graffiti {display:none;position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.is-before-launch .shop-graffiti,.shop-departure > .shop-door > .shop-graffiti {display:block}
+.shop-door .lease-note {z-index:1}
+.graffiti-tag {
+  position:absolute;isolation:isolate;display:block;line-height:.84;white-space:nowrap;
+  font-family:"Arial Black",Impact,system-ui,sans-serif;font-weight:950;font-style:italic;
+  color:var(--paint);letter-spacing:-.12em;-webkit-text-stroke:.042em #231b29;paint-order:stroke fill;
+  text-shadow:.04em .07em #2e2736,.075em .10em var(--edge),0 0 .07em #fff8;
+  transform:rotate(var(--tilt)) skewX(-12deg);opacity:.75;
+}
+.graffiti-tag span {color:var(--edge);transform:translateY(.07em);display:inline-block}
+.graffiti-tag::before,.graffiti-tag::after {content:"";position:absolute;z-index:-1;pointer-events:none}
+.graffiti-tag::before {
+  inset:-26% -20% -17%;
+  background:radial-gradient(ellipse at 23% 44%,var(--edge) 0 40%,transparent 56%),radial-gradient(ellipse at 76% 60%,var(--paint) 0 29%,transparent 56%);
+  clip-path:polygon(0 65%,13% 41%,4% 31%,29% 31%,46% 0,54% 27%,75% 8%,77% 31%,100% 40%,85% 60%,93% 83%,64% 80%,53% 100%,38% 74%,17% 97%,22% 71%);
+  opacity:.46;
+}
+.graffiti-tag::after {left:0;right:-9%;height:.09em;bottom:-.14em;background:var(--edge);transform:rotate(-8deg);box-shadow:.25em .14em #31263485}
+.tag-large {--paint:#a6dc55;--edge:#3c9244;--tilt:-13deg;left:5%;top:64%;font-size:clamp(24px,9.3vw,126px)}
+.tag-switch {--paint:#7edbdf;--edge:#428bb7;--tilt:-11deg;right:6%;top:72%;font-size:clamp(20px,7.3vw,95px)}
+.tag-keys {--paint:#ed9270;--edge:#cb4c48;--tilt:8deg;left:5%;top:32%;font-size:clamp(18px,5vw,65px)}
+.tag-owl {--paint:#f3ca4a;--edge:#cd7c42;--tilt:9deg;right:7%;top:31%;font-size:clamp(16px,5.5vw,72px)}
+.tag-studio {--paint:#eaa6bd;--edge:#87529b;--tilt:8deg;right:23%;top:88%;font-size:clamp(13px,3.1vw,36px);opacity:.55}
+.tag-scratch {--paint:#efe6d2;--edge:#bdb0b3;--tilt:-21deg;left:20%;top:83%;font:italic 700 clamp(12px,3vw,32px)/1 cursive;opacity:.6}
+@media(max-width:620px) {
+  .tag-large,.tag-switch {top:69%}
+  .tag-keys,.tag-owl {top:27%}
+  .tag-studio,.tag-scratch {top:84%}
+}
+
+.is-before-launch .shop-departure::after,
+.shop-departure:not(:has(.shop-glass-frame)):has(.shop-graffiti)::after {
+  content:"TAGON   /   CITY KEYS";position:absolute;z-index:5;top:6px;left:clamp(21px,11vw,150px);
+  max-width:38vw;white-space:nowrap;overflow:hidden;pointer-events:none;transform:rotate(-4deg);
+  color:#e8c9b0;font:italic 900 clamp(9px,2.4vw,30px)/1.1 system-ui,sans-serif;
+  text-shadow:.05em .08em #1c313e;letter-spacing:-.075em;opacity:.66;
+}

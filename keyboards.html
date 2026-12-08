@@ -521,7 +521,69 @@ html.at-shop-door { overflow: hidden; }
     :root.enter-pointer-active #enter-mouse-pointer { display: block; }
   }
 }
-</style></head><body data-local-server="false"><div class="opening-shutter" data-shop-release="2026-12-15" hidden role="dialog" aria-modal="true" aria-label="타건샵 입구"><div class="shop-departure"><div class="shop-glass-frame"><div class="entrance-wing window-wing"><figure class="entrance-display"><div class="display-shelf"><div class="display-keyboard" role="img" aria-label="BooUngYee 키보드 정면 디자인"><div class="key-row" aria-hidden="true"><b class="accent-key">⎋</b><b class="">1</b><b class="">2</b><b class="">3</b><b class="">4</b><b class="">5</b><b class="">6</b><b class="">7</b><b class="">8</b><b class="">9</b><b class="">0</b><b class="">−</b><b class="">=</b><b class="">⌫</b></div><div class="key-row" aria-hidden="true"><b class="">⇥</b><b class="">Q</b><b class="">W</b><b class="">E</b><b class="">R</b><b class="">T</b><b class="">Y</b><b class="">U</b><b class="">I</b><b class="">O</b><b class="">P</b><b class="">[</b><b class="">]</b><b class="">\</b></div><div class="key-row" aria-hidden="true"><b class="">⇪</b><b class="">A</b><b class="">S</b><b class="">D</b><b class="">F</b><b class="">G</b><b class="">H</b><b class="">J</b><b class="">K</b><b class="">L</b><b class="">;</b><b class="">′</b><b class="accent-key">↵</b></div><div class="key-row" aria-hidden="true"><b class="">⇧</b><b class="">Z</b><b class="">X</b><b class="">C</b><b class="">V</b><b class="">B</b><b class="">N</b><b class="">M</b><b class="">,</b><b class="">.</b><b class="">/</b><b class="">⇧</b><b class="">↑</b></div><div class="key-row" aria-hidden="true"><b class="">Ctrl</b><b class="">Alt</b><b class="space-key"></b><b class="">Alt</b><b class="">Fn</b><b class="">←</b><b class="">↓</b><b class="">→</b></div></div></div><figcaption><span>BooUngYee</span><strong>KEY NO.1</strong></figcaption></figure></div><div class="shop-glass-door" aria-hidden="true"></div><div class="entrance-wing sign-wing"><span class="open-neon">영업 중</span></div></div><div class="shop-door"><div class="door-notice"><button type="button" class="enter-shop">타건샵 입장 <span aria-hidden="true">↗</span></button><div class="lease-note" hidden tabindex="-1"><strong>임대문의</strong><span>2026년 12월 15일 오픈예정</span><b>010-2345-65780</b></div><strong class="night-title" hidden tabindex="-1">영업 종료</strong><span class="hours-label">운영 시간 08:00–00:00 · 한국 시간</span><div class="night-links" hidden><a href="https://booungyee1818.github.io/tagon-studio/">타건실로 돌아가기</a></div></div></div><div class="shop-rails" aria-hidden="true"></div></div></div><main class="studio"><time class="flip-clock" aria-live="off" aria-label="현재 날짜와 시간">
+.shop-door .lease-note {
+  width:min(330px,78vw,57vh);aspect-ratio:auto;gap:0;padding:clamp(12px,3vw,25px) 0 0;
+  background:#fcfaf2;transform:rotate(-.4deg);
+}
+.shop-door .lease-note strong {
+  margin:0 0 .26em;color:#ad2926;
+  font:800 clamp(25px,9vw,51px)/1.08 system-ui,"Malgun Gothic",sans-serif;
+  letter-spacing:-.065em;
+}
+.shop-door .lease-note .lease-contact {
+  display:block;box-sizing:border-box;width:100%;padding:.24em .22em .29em;
+  color:#fff1a0;background:#243e7d;border:0;
+  font-size:clamp(17px,6vw,34px);line-height:1.2;font-variant-numeric:tabular-nums;
+}
+.shop-door .lease-note .opening-date {
+  box-sizing:border-box;width:100%;padding:.50em .25em .60em;
+  color:#312816;background:#f4cd62;border-top:1px solid #bb9848;
+  font-size:clamp(11px,3.2vw,16px);line-height:1.24;
+}
+.shop-door .lease-note .opening-date b {
+  display:block;min-height:0;margin:.10em 0 0;padding:0;color:#4c2822;background:none;
+  font-size:1.6em;line-height:1.15;
+}
+
+.shop-graffiti {display:none;position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.is-before-launch .shop-graffiti,.shop-departure > .shop-door > .shop-graffiti {display:block}
+.shop-door .lease-note {z-index:1}
+.graffiti-tag {
+  position:absolute;isolation:isolate;display:block;line-height:.84;white-space:nowrap;
+  font-family:"Arial Black",Impact,system-ui,sans-serif;font-weight:950;font-style:italic;
+  color:var(--paint);letter-spacing:-.12em;-webkit-text-stroke:.042em #231b29;paint-order:stroke fill;
+  text-shadow:.04em .07em #2e2736,.075em .10em var(--edge),0 0 .07em #fff8;
+  transform:rotate(var(--tilt)) skewX(-12deg);opacity:.75;
+}
+.graffiti-tag span {color:var(--edge);transform:translateY(.07em);display:inline-block}
+.graffiti-tag::before,.graffiti-tag::after {content:"";position:absolute;z-index:-1;pointer-events:none}
+.graffiti-tag::before {
+  inset:-26% -20% -17%;
+  background:radial-gradient(ellipse at 23% 44%,var(--edge) 0 40%,transparent 56%),radial-gradient(ellipse at 76% 60%,var(--paint) 0 29%,transparent 56%);
+  clip-path:polygon(0 65%,13% 41%,4% 31%,29% 31%,46% 0,54% 27%,75% 8%,77% 31%,100% 40%,85% 60%,93% 83%,64% 80%,53% 100%,38% 74%,17% 97%,22% 71%);
+  opacity:.46;
+}
+.graffiti-tag::after {left:0;right:-9%;height:.09em;bottom:-.14em;background:var(--edge);transform:rotate(-8deg);box-shadow:.25em .14em #31263485}
+.tag-large {--paint:#a6dc55;--edge:#3c9244;--tilt:-13deg;left:5%;top:64%;font-size:clamp(24px,9.3vw,126px)}
+.tag-switch {--paint:#7edbdf;--edge:#428bb7;--tilt:-11deg;right:6%;top:72%;font-size:clamp(20px,7.3vw,95px)}
+.tag-keys {--paint:#ed9270;--edge:#cb4c48;--tilt:8deg;left:5%;top:32%;font-size:clamp(18px,5vw,65px)}
+.tag-owl {--paint:#f3ca4a;--edge:#cd7c42;--tilt:9deg;right:7%;top:31%;font-size:clamp(16px,5.5vw,72px)}
+.tag-studio {--paint:#eaa6bd;--edge:#87529b;--tilt:8deg;right:23%;top:88%;font-size:clamp(13px,3.1vw,36px);opacity:.55}
+.tag-scratch {--paint:#efe6d2;--edge:#bdb0b3;--tilt:-21deg;left:20%;top:83%;font:italic 700 clamp(12px,3vw,32px)/1 cursive;opacity:.6}
+@media(max-width:620px) {
+  .tag-large,.tag-switch {top:69%}
+  .tag-keys,.tag-owl {top:27%}
+  .tag-studio,.tag-scratch {top:84%}
+}
+
+.is-before-launch .shop-departure::after,
+.shop-departure:not(:has(.shop-glass-frame)):has(.shop-graffiti)::after {
+  content:"TAGON   /   CITY KEYS";position:absolute;z-index:5;top:6px;left:clamp(21px,11vw,150px);
+  max-width:38vw;white-space:nowrap;overflow:hidden;pointer-events:none;transform:rotate(-4deg);
+  color:#e8c9b0;font:italic 900 clamp(9px,2.4vw,30px)/1.1 system-ui,sans-serif;
+  text-shadow:.05em .08em #1c313e;letter-spacing:-.075em;opacity:.66;
+}
+</style></head><body data-local-server="false"><div class="opening-shutter" data-shop-release="2026-12-15" hidden role="dialog" aria-modal="true" aria-label="타건샵 입구"><div class="shop-departure"><div class="shop-glass-frame"><div class="entrance-wing window-wing"><figure class="entrance-display"><div class="display-shelf"><div class="display-keyboard" role="img" aria-label="BooUngYee 키보드 정면 디자인"><div class="key-row" aria-hidden="true"><b class="accent-key">⎋</b><b class="">1</b><b class="">2</b><b class="">3</b><b class="">4</b><b class="">5</b><b class="">6</b><b class="">7</b><b class="">8</b><b class="">9</b><b class="">0</b><b class="">−</b><b class="">=</b><b class="">⌫</b></div><div class="key-row" aria-hidden="true"><b class="">⇥</b><b class="">Q</b><b class="">W</b><b class="">E</b><b class="">R</b><b class="">T</b><b class="">Y</b><b class="">U</b><b class="">I</b><b class="">O</b><b class="">P</b><b class="">[</b><b class="">]</b><b class="">\</b></div><div class="key-row" aria-hidden="true"><b class="">⇪</b><b class="">A</b><b class="">S</b><b class="">D</b><b class="">F</b><b class="">G</b><b class="">H</b><b class="">J</b><b class="">K</b><b class="">L</b><b class="">;</b><b class="">′</b><b class="accent-key">↵</b></div><div class="key-row" aria-hidden="true"><b class="">⇧</b><b class="">Z</b><b class="">X</b><b class="">C</b><b class="">V</b><b class="">B</b><b class="">N</b><b class="">M</b><b class="">,</b><b class="">.</b><b class="">/</b><b class="">⇧</b><b class="">↑</b></div><div class="key-row" aria-hidden="true"><b class="">Ctrl</b><b class="">Alt</b><b class="space-key"></b><b class="">Alt</b><b class="">Fn</b><b class="">←</b><b class="">↓</b><b class="">→</b></div></div></div><figcaption><span>BooUngYee</span><strong>KEY NO.1</strong></figcaption></figure></div><div class="shop-glass-door" aria-hidden="true"></div><div class="entrance-wing sign-wing"><span class="open-neon">영업 중</span></div></div><div class="shop-door"><div class="shop-graffiti" aria-hidden="true"><i class="graffiti-tag tag-large">TAG<span>ON</span></i><i class="graffiti-tag tag-switch">SW<span>ITCH</span></i><i class="graffiti-tag tag-keys">KEY<span>S</span></i><i class="graffiti-tag tag-owl">BOO<span>!</span></i><i class="graffiti-tag tag-studio">STUDIO</i><i class="graffiti-tag tag-scratch">tap tap</i></div><div class="door-notice"><button type="button" class="enter-shop">타건샵 입장 <span aria-hidden="true">↗</span></button><div class="lease-note" hidden tabindex="-1"><strong>임대문의</strong><b class="lease-contact">010-2345-65780</b><span class="opening-date">2026년 12월 15일 안으로<br><b>오픈 예정</b></span></div><strong class="night-title" hidden tabindex="-1">영업 종료</strong><span class="hours-label">운영 시간 08:00–00:00 · 한국 시간</span><div class="night-links" hidden><a href="https://booungyee1818.github.io/tagon-studio/">타건실로 돌아가기</a></div></div></div><div class="shop-rails" aria-hidden="true"></div></div></div><main class="studio"><time class="flip-clock" aria-live="off" aria-label="현재 날짜와 시간">
   <span class="flip-clock-group flip-clock-date" aria-hidden="true"><span class="flip-clock-tile" data-part="month"></span><span class="flip-clock-separator">.</span><span class="flip-clock-tile" data-part="day"></span></span>
   <span class="flip-clock-group flip-clock-time" aria-hidden="true"><span class="flip-clock-tile" data-part="hours"></span><span class="flip-clock-separator">:</span><span class="flip-clock-tile" data-part="minutes"></span><span class="flip-clock-separator">:</span><span class="flip-clock-tile" data-part="seconds"></span><span class="flip-clock-separator">.</span><span class="flip-clock-tile" data-part="tenths"></span></span>
   <span class="flip-clock-group flip-clock-year" aria-hidden="true"><span class="flip-clock-tile" data-part="year"></span></span>

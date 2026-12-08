@@ -115,7 +115,8 @@
       if (Date.now() < Date.parse('2026-12-15T08:00:00+09:00')) {
         const notice = document.createElement('div');
         notice.className = 'lease-note';
-        notice.innerHTML = '<strong>임대문의</strong><span>2026년 12월 15일 오픈예정</span><b>010-2345-65780</b>';
+        notice.innerHTML = '<strong>임대문의</strong><b class="lease-contact">010-2345-65780</b><span class="opening-date">2026년 12월 15일 안으로<br><b>오픈 예정</b></span>';
+        door.insertAdjacentHTML("beforeend", "<div class=\"shop-graffiti\" aria-hidden=\"true\"><i class=\"graffiti-tag tag-large\">TAG<span>ON</span></i><i class=\"graffiti-tag tag-switch\">SW<span>ITCH</span></i><i class=\"graffiti-tag tag-keys\">KEY<span>S</span></i><i class=\"graffiti-tag tag-owl\">BOO<span>!</span></i><i class=\"graffiti-tag tag-studio\">STUDIO</i><i class=\"graffiti-tag tag-scratch\">tap tap</i></div>");
         door.append(notice);
       }
       const rails = document.createElement('div');
