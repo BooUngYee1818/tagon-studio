@@ -107,6 +107,9 @@ a:focus-visible,button:focus-visible{outline:3px solid #ffdb82;outline-offset:2p
 .creator-footer .owl-animation {display:contents}
 .creator-footer #musicPlayer {width:100%;min-width:0;margin:8px 0}
 .creator-footer .video-screen iframe {display:block;width:min(100%,356px);aspect-ratio:16/9;min-height:200px;border:0;border-radius:12px}
+.creator-footer .video-screen img {display:block;width:min(100%,356px);aspect-ratio:16/9;object-fit:cover;border-radius:12px}
+.shop-music-button {display:block;margin:6px 0;padding:5px 10px;color:#e6ebd5;background:#32422e;border:1px solid #849777;border-radius:5px;cursor:pointer}
+.shop-music-button[hidden] {display:none}
 .creator-footer .video-status {margin:6px 0 0}
 .creator-footer .video-status:empty {display:none}
 .creator-footer .admin-entrance {flex:0 0 100%;border-top:1px solid #56614d;padding-top:8px}
@@ -135,6 +138,7 @@ body:has(.shop-front) {background:#252f23}
       <p class="phone">010-2398-44585</p>
       <p class="note">아직 비활성화 중이야.....<br>조만간 더 공사해서 돌아올게</p>
       <p class="opening-date"><time datetime="2026-12-15">2026년 12월 15일 화요일</time> <strong>이전 오픈 예정</strong></p>
+      <p class="opening-date">개장 후 운영 시간 08:00–00:00 · 한국 시간</p>
     </section>
   </div>
   <div class="shop-rails" aria-hidden="true"></div>
@@ -275,61 +279,129 @@ startFlipClocks();
   openAdminGuide();
   window.addEventListener('hashchange', openAdminGuide);
   document.querySelector('a[href="#admin-entrance"]')?.addEventListener('click', () => { adminEntrance.open = true; });
-  const player = document.querySelector('#studio-footer #musicPlayer');
-  const status = player.querySelector('.video-status');
-  const videos = Array.from(player.querySelectorAll('a'), link => new URL(link.href).searchParams.get('v'));
-  if (!['http:', 'https:'].includes(location.protocol)) {
-    status.textContent = '다운로드한 파일에서는 위 YouTube 링크로 영상을 열 수 있어.';
-    return;
+
+  const music = document.querySelector('#studio-footer #musicPlayer');
+  const screen = music.querySelector('.video-screen');
+  const status = music.querySelector('.video-status');
+  const links = [...music.querySelectorAll('a')];
+  const videos = links.map(link => new URL(link.href).searchParams.get('v'));
+  const toggle = document.createElement('button');
+  toggle.type = 'button';
+  toggle.className = 'shop-music-button';
+  toggle.hidden = true;
+  music.insertBefore(toggle, status);
+  const hours = window.tagonShopHours;
+  const canEmbed = ['http:', 'https:'].includes(location.protocol);
+  let frame, yt, requestedAPI = false, wantsSound = true, playing = false;
+
+  function setPlaying(on) {
+    playing = on;
+    toggle.textContent = on ? '배경음악 끄기' : '배경음악 켜기';
+    toggle.setAttribute('aria-pressed', String(on));
   }
 
-  const frame = document.createElement('iframe');
-  const embed = new URL('https://www.youtube-nocookie.com/embed/' + videos[0]);
-  embed.search = new URLSearchParams({
-    enablejsapi: '1', playsinline: '1', origin: location.origin,
-    playlist: videos.slice(1).join(','), loop: '1', mute: '1'
-  });
-  frame.title = '타건실 배경음악 · YouTube';
-  frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
-  frame.referrerPolicy = 'strict-origin-when-cross-origin';
+  function showCover() {
+    const link = links[0].cloneNode(false);
+    const cover = document.createElement('img');
+    cover.src = 'https://i.ytimg.com/vi/' + videos[0] + '/hqdefault.jpg';
+    cover.alt = '1번 영상 YouTube에서 열기';
+    link.append(cover);
+    screen.replaceChildren(link);
+  }
 
-  function startPlayer() {
-    frame.src = embed.href;
-    player.querySelector('.video-screen').append(frame);
-    window.onYouTubeIframeAPIReady = () => {
-      new window.YT.Player(frame, {events: {
-        onReady({target}) {
-          target.mute();
+  function closeMusic() {
+    const old = yt;
+    frame = yt = null;
+    if (old) {
+      try { old.stopVideo(); } catch {}
+      try { old.destroy(); } catch {}
+    }
+    showCover();
+    toggle.hidden = true;
+    setPlaying(false);
+    status.textContent = '';
+  }
+
+  function startSound() {
+    if (typeof yt?.unMute !== 'function' || !wantsSound || !hours?.refresh()) return;
+    yt.unMute();
+    yt.playVideo();
+    if(yt.getPlayerState?.()===1)setPlaying(true);
+  }
+
+  function connectAPI() {
+    if (!frame || !hours?.refresh() || !window.YT?.Player || yt) return;
+    const activeFrame = frame;
+    yt = new window.YT.Player(frame, {events: {
+      onReady({target}) {
+        if (activeFrame !== frame || !hours.refresh()) return;
+        if (wantsSound) {
+          target.unMute();
           target.loadPlaylist(videos);
-          target.setLoop(true);
-        },
-        onStateChange({data}) {
-          if (data === 1) status.textContent = '';
-        },
-        onError() {
-          status.textContent = '여기서 재생할 수 없는 영상은 위 YouTube 링크로 열어줘.';
-        },
-        onAutoplayBlocked() {
-          status.textContent = '플레이어의 재생 버튼을 눌러줘.';
+        } else {
+          target.mute();
+          target.cuePlaylist(videos);
         }
-      }});
-    };
+        target.setLoop(true);
+      },
+      onStateChange({target,data}) {
+        if (activeFrame !== frame) return;
+        if (data === 1) {
+          if (!hours.refresh()) return;
+          status.textContent = '';
+          setPlaying(!target.isMuted());
+        } else if (data === 2 || data === 0) {
+          setPlaying(false);
+        }
+      },
+      onError() {
+        if (activeFrame === frame) status.textContent = '여기서 재생할 수 없는 영상은 위 YouTube 링크로 열어줘.';
+      },
+      onAutoplayBlocked() {
+        if (activeFrame !== frame) return;
+        setPlaying(false);
+        status.textContent = '배경음악 켜기를 누르면 재생돼.';
+      }
+    }});
+  }
+
+  function openMusic() {
+    if (frame || !canEmbed) return;
+    frame = document.createElement('iframe');
+    const embed = new URL('https://www.youtube-nocookie.com/embed/' + videos[0]);
+    embed.search = new URLSearchParams({enablejsapi:'1', playsinline:'1', origin:location.origin,
+      playlist:videos.slice(1).join(','), loop:'1'});
+    frame.title = '타건샵 배경음악 · YouTube';
+    frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+    frame.referrerPolicy = 'strict-origin-when-cross-origin';
+    frame.src = embed.href;
+    screen.replaceChildren(frame);
+    toggle.hidden = false;
+    setPlaying(false);
+    if (window.YT?.Player) { connectAPI(); return; }
+    if (requestedAPI) return;
+    requestedAPI = true;
+    window.onYouTubeIframeAPIReady = connectAPI;
     const api = document.createElement('script');
     api.src = 'https://www.youtube.com/iframe_api';
+    api.onerror = () => {
+      requestedAPI = false;
+      if (frame) status.textContent = '플레이어를 불러오지 못했어. 위 링크에서 영상을 열어줘.';
+    };
     document.head.append(api);
   }
 
-  if ('IntersectionObserver' in window) {
-    const observer = new IntersectionObserver(entries => {
-      if (entries.some(entry => entry.isIntersecting)) {
-        observer.disconnect();
-        startPlayer();
-      }
-    }, {rootMargin: '180px'});
-    observer.observe(player);
-  } else {
-    startPlayer();
-  }
+  toggle.addEventListener('click', () => {
+    if (!hours?.refresh()) return;
+    wantsSound = !playing;
+    if (wantsSound) startSound();
+    else { yt?.mute(); setPlaying(false); }
+  });
+  document.querySelector('.enter-shop')?.addEventListener('click', startSound);
+  window.addEventListener('shop-hours-change', event => event.detail ? openMusic() : closeMusic());
+  if (canEmbed && hours?.refresh()) openMusic();
+  else closeMusic();
+  if (!canEmbed) status.textContent = '다운로드한 파일에서는 위 YouTube 링크로 영상을 열 수 있어.';
 })();
 
 </script>
