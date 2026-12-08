@@ -112,6 +112,12 @@
       overlay.setAttribute('aria-hidden', 'true');
       const door = document.createElement('div');
       door.className = 'shop-door is-closing';
+      if (Date.now() < Date.parse('2026-12-15T08:00:00+09:00')) {
+        const notice = document.createElement('div');
+        notice.className = 'lease-note';
+        notice.innerHTML = '<strong>임대문의</strong><span>2026년 12월 15일 오픈예정</span><b>010-2345-65780</b>';
+        door.append(notice);
+      }
       const rails = document.createElement('div');
       rails.className = 'shop-rails';
       overlay.append(door, rails);
