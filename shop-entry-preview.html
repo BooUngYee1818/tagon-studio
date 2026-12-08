@@ -200,6 +200,8 @@
 .shop-music-button[hidden] {display:none}
 .creator-footer .video-status {margin:6px 0 0}
 .creator-footer .video-status:empty {display:none}
+.creator-footer .shop-rank-source {flex-basis:100%;margin:0;color:var(--muted);word-break:keep-all}
+.creator-footer [data-admin-only][hidden] {display:none!important}
 .creator-footer .admin-entrance {flex:0 0 100%;border-top:1px solid #56614d;padding-top:8px}
 .admin-entrance summary {width:fit-content;min-height:36px;line-height:36px;color:#d0dfa4;cursor:pointer}
 .admin-entrance p {margin:0 0 6px}
@@ -486,7 +488,8 @@ html.at-shop-door { overflow: hidden; }
     <p class="donation-coffee">후원금은 커피 마시게 해주세요. ☕</p>
   </figure>
   <p class="privacy-note">타자 입력은 이 브라우저에서 처리해. 공개 업로드를 선택한 글만 서버로 보내.</p>
-  <details class="admin-entrance" id="admin-entrance">
+  <p class="shop-rank-source">타건샵 키보드 순위는 ChatGPT의 분석이나 다나와의 인기상품 정보를 참고해 운영자가 선정합니다.</p>
+  <details class="admin-entrance" id="admin-entrance" data-admin-only hidden>
     <summary>관리자 입구</summary>
     <p>관리자 PC에서 <code>start.cmd</code>를 실행한 뒤, 아래 버튼을 누르고 Google 관리자 계정으로 로그인해 줘.</p>
     <a href="http://localhost:59721/admin">내 PC에서 관리자 화면 열기 ↗</a>
@@ -884,6 +887,11 @@ function showTools(active){
     const content=document.getElementById(id);
     if(content)content.hidden=!active;
   }
+  document.querySelectorAll('[data-admin-only]').forEach(control=>{control.hidden=!active;});
+  if(active && location.hash==='#admin-entrance'){
+    const guide=document.getElementById('admin-entrance');
+    if(guide){guide.open=true;guide.scrollIntoView();}
+  }
 }
 async function init(){
   if(!['http:','https:'].includes(location.protocol)){account.hidden=true;return;}
@@ -903,7 +911,7 @@ async function init(){
   if(document.getElementById('shop-logout'))document.getElementById('shop-logout').onclick=signOut;
   let generation=0;
   authModule.onIdTokenChanged(auth,async user=>{
-    const turn=++generation;showTools(false);state.textContent='';
+    const turn=++generation;showTools(false);state.setAttribute('role','status');state.textContent='';
     account.disabled=false;account.textContent=user?'계정 변경':'Google 로그인';account.onclick=signIn;
     if(!user){if(localServer){await session('logout',{}).catch(()=>{});returnToGuest();}return;}
     try{
@@ -913,9 +921,13 @@ async function init(){
       const digest=Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
       if(turn!==generation)return;
       if(!user.emailVerified||token.claims.email_verified!==true||token.signInProvider!=='google.com'||digest!==managerDigest){
-        if(localServer)await session('logout',{});
-        state.textContent='방문자 계정으로 로그인했어. 키보드 선정실을 열려면 계정 변경에서 관리자 계정을 선택해줘.';
-        returnToGuest();return;
+        state.setAttribute('role','alert');
+        state.textContent='관리자 계정이 틀렸어. ‘계정 변경’을 눌러 관리자 Google 계정으로 다시 로그인해 줘.';
+        if(localServer){
+          await session('logout',{});
+          if(turn===generation && (onAdminPage || document.getElementById('shop-entry'))) location.replace('/admin');
+        }
+        return;
       }
       if(localServer){
         await session('session',{idToken:token.token});

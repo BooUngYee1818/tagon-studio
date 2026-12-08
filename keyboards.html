@@ -112,6 +112,8 @@ a:focus-visible,button:focus-visible{outline:3px solid #ffdb82;outline-offset:2p
 .shop-music-button[hidden] {display:none}
 .creator-footer .video-status {margin:6px 0 0}
 .creator-footer .video-status:empty {display:none}
+.creator-footer .shop-rank-source {flex-basis:100%;margin:0;color:var(--muted);word-break:keep-all}
+.creator-footer [data-admin-only][hidden] {display:none!important}
 .creator-footer .admin-entrance {flex:0 0 100%;border-top:1px solid #56614d;padding-top:8px}
 .admin-entrance summary {width:fit-content;min-height:36px;line-height:36px;color:#d0dfa4;cursor:pointer}
 .admin-entrance p {margin:0 0 6px}
@@ -125,13 +127,15 @@ body:has(.shop-front) {background:#252f23}
 
 .shop-header nav {display:flex;align-items:center;gap:clamp(4px,2vw,18px)}
 .shop-header nav a {font-size:clamp(12px,2.8vw,14px)}
+#shop-account {background:#263025;color:#fff7e3;border:1px solid #a9af94;border-radius:5px;padding:.4em .7em;cursor:pointer}
+#shop-auth-status:not(:empty){position:absolute;top:100%;right:12px;left:auto;max-width:calc(100% - 24px);background:#263025;color:#fff3cc;text-shadow:none;padding:8px 12px;border:1px solid #b2ad84;border-radius:5px;font-size:14px}
 </style>
 <link rel="stylesheet" href="./enter-pointer.css">
 <script defer src="./enter-pointer.js"></script>
 </head>
 <body>
 <main class="shop-front" data-shop-landing>
-  <header class="shop-header"><h1>타건샵</h1><nav aria-label="타건샵 메뉴"><a href="#admin-entrance">관리자 입구</a><a class="back" href="./index.html">← 타건실로 돌아가기</a></nav></header>
+  <header class="shop-header"><h1>타건샵</h1><nav aria-label="타건샵 메뉴"><button type="button" id="shop-account">Google 로그인</button><a href="#admin-entrance" data-admin-only hidden>관리자 입구</a><a class="back" href="./index.html">← 타건실로 돌아가기</a></nav><span id="shop-auth-status" role="status"></span></header>
   <div class="shop-door">
     <section class="paper" aria-labelledby="lease-heading">
       <h2 id="lease-heading">임대문의</h2>
@@ -167,7 +171,8 @@ body:has(.shop-front) {background:#252f23}
     <p class="donation-coffee">후원금은 커피 마시게 해주세요. ☕</p>
   </figure>
   <p class="privacy-note">타자 입력은 이 브라우저에서 처리해. 공개 업로드를 선택한 글만 서버로 보내.</p>
-  <details class="admin-entrance" id="admin-entrance">
+  <p class="shop-rank-source">타건샵 키보드 순위는 ChatGPT의 분석이나 다나와의 인기상품 정보를 참고해 운영자가 선정합니다.</p>
+  <details class="admin-entrance" id="admin-entrance" data-admin-only hidden>
     <summary>관리자 입구</summary>
     <p>관리자 PC에서 <code>start.cmd</code>를 실행한 뒤, 아래 버튼을 누르고 Google 관리자 계정으로 로그인해 줘.</p>
     <a href="http://localhost:59721/admin">내 PC에서 관리자 화면 열기 ↗</a>
@@ -403,6 +408,89 @@ startFlipClocks();
   else closeMusic();
   if (!canEmbed) status.textContent = '다운로드한 파일에서는 위 YouTube 링크로 영상을 열 수 있어.';
 })();
+
+</script>
+<script type="module">
+const account=document.getElementById('shop-account');
+const state=document.getElementById('shop-auth-status');
+const tools=document.getElementById('shop-console');
+const localServer=document.body.dataset.localServer==='true';
+const onAdminPage=document.body.dataset.adminPage==='true';
+function returnToGuest(){
+  if(onAdminPage)location.replace('/shop');
+  else if(localServer&&document.getElementById('shop-entry'))location.reload();
+}
+const managerDigest='b2e9e0b88afd75899fd00c2fe5a1cca876e0dd9e57422ecf4fa07e71ca23c1c4';
+const sdk='https://www.gstatic.com/firebasejs/13.4.0/';
+const config={apiKey:'AIzaSyDn-Mo2GXBIGVbVZJJ8Sd5E0zbLLlkoUYk',authDomain:'table1-186ab.firebaseapp.com',projectId:'table1-186ab',appId:'1:277462185185:web:6d62a4b4b8bc14082ff3a0'};
+async function session(route,data){
+  const res=await fetch('/api/'+route,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+  if(!res.ok){const body=await res.json().catch(()=>({}));throw Error(body.error||'관리자 계정을 확인하지 못했어.');}
+}
+function showTools(active){
+  if(tools)tools.hidden=!active;
+  for(const id of ['management','shop-entry']){
+    const content=document.getElementById(id);
+    if(content)content.hidden=!active;
+  }
+  document.querySelectorAll('[data-admin-only]').forEach(control=>{control.hidden=!active;});
+  if(active && location.hash==='#admin-entrance'){
+    const guide=document.getElementById('admin-entrance');
+    if(guide){guide.open=true;guide.scrollIntoView();}
+  }
+}
+async function init(){
+  if(!['http:','https:'].includes(location.protocol)){account.hidden=true;return;}
+  const [appModule,authModule]=await Promise.all([import(sdk+'firebase-app.js'),import(sdk+'firebase-auth.js')]);
+  const app=appModule.getApps().length?appModule.getApp():appModule.initializeApp(config);
+  const auth=authModule.getAuth(app);
+  const provider=new authModule.GoogleAuthProvider();provider.setCustomParameters({prompt:'select_account'});
+  const signIn=async()=>{
+    try{await authModule.signInWithPopup(auth,provider);}
+    catch(e){if(e.code==='auth/popup-closed-by-user')return;
+      state.textContent=e.code==='auth/unauthorized-domain'?'Firebase에서 '+location.hostname+' 도메인의 Google 로그인을 허용해줘.': '로그인 창을 열지 못했어. 팝업 허용 후 다시 눌러줘.';}
+  };
+  const signOut=async()=>{
+    try{if(localServer)await session('logout',{});await authModule.signOut(auth);showTools(false);if(onAdminPage)location.replace('/shop');}
+    catch{state.textContent='로그아웃을 마치지 못했어. 다시 눌러줘.';}
+  };
+  if(document.getElementById('shop-logout'))document.getElementById('shop-logout').onclick=signOut;
+  let generation=0;
+  authModule.onIdTokenChanged(auth,async user=>{
+    const turn=++generation;showTools(false);state.setAttribute('role','status');state.textContent='';
+    account.disabled=false;account.textContent=user?'계정 변경':'Google 로그인';account.onclick=signIn;
+    if(!user){if(localServer){await session('logout',{}).catch(()=>{});returnToGuest();}return;}
+    try{
+      const token=await user.getIdTokenResult();
+      const email=String(token.claims.email||'').toLowerCase();
+      const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(email));
+      const digest=Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
+      if(turn!==generation)return;
+      if(!user.emailVerified||token.claims.email_verified!==true||token.signInProvider!=='google.com'||digest!==managerDigest){
+        state.setAttribute('role','alert');
+        state.textContent='관리자 계정이 틀렸어. ‘계정 변경’을 눌러 관리자 Google 계정으로 다시 로그인해 줘.';
+        if(localServer){
+          await session('logout',{});
+          if(turn===generation && (onAdminPage || document.getElementById('shop-entry'))) location.replace('/admin');
+        }
+        return;
+      }
+      if(localServer){
+        await session('session',{idToken:token.token});
+        if(turn!==generation||auth.currentUser?.uid!==user.uid)return;
+        if(!onAdminPage){
+          if(!['/shop','/keyboards.html'].includes(location.pathname)){location.replace('/admin');return;}
+          if(!document.getElementById('shop-entry')){location.reload();return;}
+        }
+      }
+      showTools(true);
+      if(location.hash==='#shop-entry')document.getElementById('shop-entry')?.scrollIntoView();
+      if(onAdminPage)window.dispatchEvent(new Event('shop-admin-ready'));
+    }catch(e){if(turn===generation){state.textContent=e.message||'관리자 계정을 확인하지 못했어.';showTools(false);}}
+  });
+}
+account.onclick=()=>{state.textContent='Google 로그인을 준비하고 있어. 잠시 후 다시 눌러줘.';};
+init().catch(()=>{state.textContent='Google 로그인 연결을 확인해줘. 상품 목록은 계속 볼 수 있어.';});
 
 </script>
 </body>
