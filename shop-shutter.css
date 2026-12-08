@@ -71,9 +71,10 @@
   }
 }
 
-.shop-departure > .shop-door { inset:0; z-index:3 }
+.shop-departure > .shop-door { z-index:3 }
 .shop-departure::before { z-index:4 }
-\r\n.shop-door::before {
+
+.shop-door::before {
   --hole-step:clamp(64px,12vw,136px);
   mask:linear-gradient(#000 0 0) top / 100% 35% no-repeat,
     linear-gradient(#000 0 0) center / calc(100% - mod(100% - .7 * var(--hole-step) + 10px,var(--hole-step))) 40% no-repeat,
@@ -93,4 +94,7 @@
   left:-10px;transform:rotate(-24deg);background:#d8bd819c;
 }
 .lease-note::after {left:auto;right:-10px;transform:rotate(24deg)}
-\r\n.shop-departure > .shop-door { display:grid;place-items:center }
+
+.shop-departure > .shop-door { display:grid;place-items:center }
+
+.shop-departure > .shop-rails {z-index:4}

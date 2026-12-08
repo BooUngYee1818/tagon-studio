@@ -335,9 +335,9 @@ body:has(.shop-front) {background:#252f23}
   --door-width:clamp(128px,39vw,480px);
   position:absolute; transform-origin:50% 54%;
 }
-.opening-shutter .shop-door { inset:0; display:grid; place-items:center; z-index:3; }
+.opening-shutter .shop-door { display:grid; place-items:center; z-index:3; }
 .opening-shutter .shop-departure::before { z-index:4; }
-.opening-shutter .shop-rails { inset-inline:0; }
+.opening-shutter .shop-rails { z-index:4; }
 .shop-glass-frame {
   position:absolute; inset:var(--lintel) var(--jamb) 0; display:grid;
   grid-template-columns:minmax(0,1fr) var(--door-width) minmax(0,1fr);
