@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-09T02:35:18.160738+00:00",
+  "checkedAt": "2026-12-09T05:31:52.763483+00:00",
   "source": "https://prod.danawa.com/list/?cate=112782",
   "method": "다나와 인기 순위 80% · AI가 평가한 타건 테스트 적합도 20%",
   "rows": [
@@ -20,6 +20,24 @@
       "url": "https://prod.danawa.com/info/?pcode=122722772&cate=112782",
       "position": 7,
       "reason": "다나와 인기 7위 · 키보드 / 풀배열 / 유선+무선 / 기계식 / 전용동글(리시버) / 블루투스 / 5.0 / 내장 배터리"
+    },
+    {
+      "title": "ASUS Jelly75 KD201 유무선 기계식",
+      "url": "https://prod.danawa.com/info/?pcode=124855969&cate=112782",
+      "position": 8,
+      "reason": "다나와 인기 8위 · 키보드 / 미니 / 유선+무선 / 기계식 / 전용동글(리시버) / 블루투스 / 5.0 / 내장 배터리"
+    },
+    {
+      "title": "AULA F87 Pro 기계식 다크 올리비아 한글",
+      "url": "https://prod.danawa.com/info/?pcode=63466976&cate=112782",
+      "position": 10,
+      "reason": "다나와 인기 10위 · 키보드 / 텐키리스 / 유선 / 기계식 / 87키 / 키압 : 43g / S/W매크로"
+    },
+    {
+      "title": "FL-ESPORTS NX108 유무선 기계식 크림 말차",
+      "url": "https://prod.danawa.com/info/?pcode=97122362&cate=112782",
+      "position": 12,
+      "reason": "다나와 인기 12위 · 키보드 / 풀배열 / 유선+무선 / 기계식 / 전용동글(리시버) / 블루투스 / 5.0 / 내장 배터리"
     }
   ]
 }
