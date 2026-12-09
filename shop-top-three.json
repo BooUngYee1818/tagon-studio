@@ -1,0 +1,25 @@
+{
+  "checkedAt": "2026-12-09T02:32:27.137Z",
+  "source": "https://prod.danawa.com/list/?cate=112782",
+  "method": "GPT가 다나와 인기순과 기계식 여부를 확인해 고른 첫 후보",
+  "rows": [
+    {
+      "position": 1,
+      "title": "AULA F108 PRO 유무선 기계식 치즈 화이트 한글",
+      "url": "https://prod.danawa.com/info/?pcode=94026476&cate=112782",
+      "reason": "다나와 인기 1위 · 104키 풀배열과 유무선 연결을 테스트할 후보"
+    },
+    {
+      "position": 2,
+      "title": "AULA F87 Pro V2 유무선 기계식 모던 블랙",
+      "url": "https://prod.danawa.com/info/?pcode=122722759&cate=112782",
+      "reason": "다나와 인기 2위 · 87키 텐키리스로 풀배열과 타건감을 비교할 후보"
+    },
+    {
+      "position": 7,
+      "title": "AULA F108 Pro V2 유무선 기계식 모던 블랙",
+      "url": "https://prod.danawa.com/info/?pcode=122722772&cate=112782",
+      "reason": "다나와 인기 7위 · 108키 풀배열로 F108 PRO와 비교할 후보"
+    }
+  ]
+}

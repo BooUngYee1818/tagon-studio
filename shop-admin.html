@@ -1,0 +1,101 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>테스트 키보드 · 타건샵 관리자</title><style>
+*{box-sizing:border-box}body{margin:0;background:#242e22;color:#f1eedc;font:1rem/1.65 system-ui,sans-serif}main{max-width:46rem;margin:5vh auto;padding:1.4rem}header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #73816a;padding-bottom:1rem}a{color:#d8edaf;text-underline-offset:.2em}button{font:inherit;cursor:pointer;color:inherit;background:#384435;border:1px solid #91a57b;border-radius:.45rem;padding:.35rem .8rem}h1{margin:2rem 0 .6rem;font-size:clamp(1.65rem,5vw,2.4rem)}ol{padding:0;list-style:none}li{padding:1.1rem 0;border-bottom:1px solid #56644e}li strong{display:block}small{color:#c2cdb4}[hidden]{display:none!important}</style><main><header><a href="keyboards.html">← 타건샵</a><button id="shop-account">Google 로그인</button></header><h1>테스트 키보드 후보</h1><p id="guest-help">관리자 Google 계정으로 로그인하면 등록 전에 후보를 확인할 수 있어.</p><p id="shop-auth-status" role="status"></p><section id="shop-console" hidden><h2>AI 추천 TOP 3</h2><p id="rank-method">GPT가 다나와 인기순과 기계식 여부를 확인해 고른 첫 후보</p><small id="rank-date">자료 확인 · 2026. 12. 9.</small><ol id="ai-picks"><li><strong>1위 · AULA F108 PRO 유무선 기계식 치즈 화이트 한글</strong><small>다나와 인기 1위 · 104키 풀배열과 유무선 연결을 테스트할 후보</small><br><a href="https://prod.danawa.com/info/?pcode=94026476&amp;cate=112782" target="_blank" rel="noopener">다나와 제품 정보 ↗</a></li><li><strong>2위 · AULA F87 Pro V2 유무선 기계식 모던 블랙</strong><small>다나와 인기 2위 · 87키 텐키리스로 풀배열과 타건감을 비교할 후보</small><br><a href="https://prod.danawa.com/info/?pcode=122722759&amp;cate=112782" target="_blank" rel="noopener">다나와 제품 정보 ↗</a></li><li><strong>3위 · AULA F108 Pro V2 유무선 기계식 모던 블랙</strong><small>다나와 인기 7위 · 108키 풀배열로 F108 PRO와 비교할 후보</small><br><a href="https://prod.danawa.com/info/?pcode=122722772&amp;cate=112782" target="_blank" rel="noopener">다나와 제품 정보 ↗</a></li></ol><p>타건샵 키보드 순위는 GPT로 정리한 제품 정보와 다나와 정보를 참고해 선정합니다.</p><a href="http://localhost:59721/admin">내 PC의 상품 등록 화면 열기 ↗</a></section></main><script type="module">const account=document.getElementById('shop-account');
+const state=document.getElementById('shop-auth-status');
+const tools=document.getElementById('shop-console');
+const localServer=document.body.dataset.localServer==='true';
+const onAdminPage=document.body.dataset.adminPage==='true';
+function returnToGuest(){
+  if(onAdminPage)location.replace('/shop');
+  else if(localServer&&document.getElementById('shop-entry'))location.reload();
+}
+const managerDigest='b2e9e0b88afd75899fd00c2fe5a1cca876e0dd9e57422ecf4fa07e71ca23c1c4';
+const sdk='https://www.gstatic.com/firebasejs/13.4.0/';
+const config={apiKey:'AIzaSyDn-Mo2GXBIGVbVZJJ8Sd5E0zbLLlkoUYk',authDomain:'table1-186ab.firebaseapp.com',projectId:'table1-186ab',appId:'1:277462185185:web:6d62a4b4b8bc14082ff3a0'};
+async function session(route,data){
+  const res=await fetch('/api/'+route,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+  if(!res.ok){const body=await res.json().catch(()=>({}));throw Error(body.error||'관리자 계정을 확인하지 못했어.');}
+}
+function showTools(active){
+  if(tools)tools.hidden=!active;document.getElementById('guest-help').hidden=active;
+  for(const id of ['management','shop-entry']){
+    const content=document.getElementById(id);
+    if(content)content.hidden=!active;
+  }
+  document.querySelectorAll('[data-admin-only]').forEach(control=>{control.hidden=!active;});
+  if(active && location.hash==='#admin-entrance'){
+    const guide=document.getElementById('admin-entrance');
+    if(guide){guide.open=true;guide.scrollIntoView();}
+  }
+}
+async function init(){
+  if(!['http:','https:'].includes(location.protocol)){account.hidden=true;return;}
+  const [appModule,authModule]=await Promise.all([import(sdk+'firebase-app.js'),import(sdk+'firebase-auth.js')]);
+  const app=appModule.getApps().length?appModule.getApp():appModule.initializeApp(config);
+  const auth=authModule.getAuth(app);
+  const provider=new authModule.GoogleAuthProvider();provider.setCustomParameters({prompt:'select_account'});
+  const signIn=async()=>{
+    try{await authModule.signInWithPopup(auth,provider);}
+    catch(e){if(e.code==='auth/popup-closed-by-user')return;
+      state.textContent=e.code==='auth/unauthorized-domain'?'Firebase에서 '+location.hostname+' 도메인의 Google 로그인을 허용해줘.': '로그인 창을 열지 못했어. 팝업 허용 후 다시 눌러줘.';}
+  };
+  const signOut=async()=>{
+    try{if(localServer)await session('logout',{});await authModule.signOut(auth);showTools(false);if(onAdminPage)location.replace('/shop');}
+    catch{state.textContent='로그아웃을 마치지 못했어. 다시 눌러줘.';}
+  };
+  if(document.getElementById('shop-logout'))document.getElementById('shop-logout').onclick=signOut;
+  let generation=0;
+  authModule.onIdTokenChanged(auth,async user=>{
+    const turn=++generation;showTools(false);state.setAttribute('role','status');state.textContent='';
+    account.disabled=false;account.textContent=user?'계정 변경':'Google 로그인';account.onclick=signIn;
+    if(!user){if(localServer){await session('logout',{}).catch(()=>{});returnToGuest();}return;}
+    try{
+      const token=await user.getIdTokenResult();
+      const email=String(token.claims.email||'').toLowerCase();
+      const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(email));
+      const digest=Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
+      if(turn!==generation)return;
+      if(!user.emailVerified||token.claims.email_verified!==true||token.signInProvider!=='google.com'||digest!==managerDigest){
+        state.setAttribute('role','alert');
+        state.textContent='관리자 계정이 틀렸어. ‘계정 변경’을 눌러 관리자 Google 계정으로 다시 로그인해 줘.';
+        if(localServer){
+          await session('logout',{});
+          if(turn===generation && (onAdminPage || document.getElementById('shop-entry'))) location.replace('/admin');
+        }
+        return;
+      }
+      if(localServer){
+        await session('session',{idToken:token.token});
+        if(turn!==generation||auth.currentUser?.uid!==user.uid)return;
+        if(!onAdminPage){
+          if(!['/shop','/keyboards.html'].includes(location.pathname)){location.replace('/admin');return;}
+          if(!document.getElementById('shop-entry')){location.reload();return;}
+        }
+      }
+      showTools(true);
+      if(location.hash==='#shop-entry')document.getElementById('shop-entry')?.scrollIntoView();
+      if(onAdminPage)window.dispatchEvent(new Event('shop-admin-ready'));
+    }catch(e){if(turn===generation){state.textContent=e.message||'관리자 계정을 확인하지 못했어.';showTools(false);}}
+  });
+}
+account.onclick=()=>{state.textContent='Google 로그인을 준비하고 있어. 잠시 후 다시 눌러줘.';};
+init().catch(()=>{state.textContent='Google 로그인 연결을 확인해줘. 상품 목록은 계속 볼 수 있어.';});
+</script><script>if(location.protocol==='file:'){document.getElementById('guest-help').textContent='로컬 미리보기 · 공개 제품 정보로 구성한 테스트 후보';document.getElementById('shop-console').hidden=false;}</script><script>
+(async()=>{
+ if(location.protocol==='file:')return;
+ try{
+ const url='https://raw.githubusercontent.com/BooUngYee1818/tagon-studio/main/shop-top-three.json';
+ const res=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(8000)});
+ if(!res.ok)throw Error();
+ const data=await res.json(), fragment=document.createDocumentFragment();
+ if(data.rows.length!==3||!Number.isFinite(Date.parse(data.checkedAt)))throw Error();
+ for(const [i,row] of data.rows.entries()){
+ const link=new URL(row.url);if(link.origin!=='https://prod.danawa.com'||link.pathname!=='/info/')throw Error();
+ const li=document.createElement('li'),title=document.createElement('strong'),reason=document.createElement('small'),a=document.createElement('a');
+ title.textContent=(i+1)+'위 · '+row.title;reason.textContent=row.reason;a.href=link.href;a.target='_blank';a.rel='noopener';a.textContent='다나와 제품 정보 ↗';li.append(title,reason,document.createElement('br'),a);fragment.append(li);
+ }
+ document.getElementById('ai-picks').replaceChildren(fragment);
+ document.getElementById('rank-method').textContent=data.method;
+ document.getElementById('rank-date').textContent='자료 확인 · '+new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',dateStyle:'medium',timeStyle:'short'}).format(new Date(data.checkedAt));
+ }catch{document.getElementById('rank-date').append(' · 저장된 후보');}
+})();
+</script></html>
