@@ -35,8 +35,8 @@ def fetch_candidates():
         row = dict(title=anchor.get_text(" ", strip=True), url=url, position=int(rank[1]), spec=spec[:500])
         if code not in candidates or row["position"] < candidates[code]["position"]:
             candidates[code] = row
-    if len(candidates) < 3:
-        raise ValueError("다나와 기계식 키보드 세 개의 순위를 확인할 수 없습니다.")
+    if len(candidates) < 6:
+        raise ValueError("다나와 기계식 키보드 여섯 개의 순위를 확인할 수 없습니다.")
     return sorted(candidates.values(), key=lambda row: row["position"])
 
 def main():
@@ -48,7 +48,7 @@ def main():
         popularity = 1 / (1 + (row["position"] - 1) / 8)
         similarity = (float(vectors[0] @ vector) + 1) / 2
         row["score"] = popularity * .8 + similarity * .2
-    picks = sorted(rows, key=lambda row: (-row["score"], row["position"]))[:3]
+    picks = sorted(rows, key=lambda row: (-row["score"], row["position"]))[:6]
     for row in picks:
         row["reason"] = f"다나와 인기 {row['position']}위 · " + " ".join(row.pop("spec").split()[:16]).rstrip(" /")
         row.pop("score")
