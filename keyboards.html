@@ -2071,9 +2071,7 @@ window.addEventListener('shop-hours-change',event=>{
 <dialog id="weather-purpose" aria-labelledby="weather-purpose-title" aria-describedby="weather-purpose-text"><h2 id="weather-purpose-title">이 동네 날씨를 반영할까요?</h2>
 <p id="weather-purpose-text">현재 위치는 타건샵의 비·눈·바람을 동네 날씨에 맞추는 데만 사용해요. 허용하면 위도와 경도를 소수점 둘째 자리로 반올림해 기상청 예보를 제공하는 Open-Meteo에 보내요. 타건샵은 위치 기록을 저장하지 않아요.</p>
 <form method="dialog"><button value="default">남현동 날씨 사용</button><button value="local">내 지역 날씨 사용</button></form></dialog>
-<div class="street-settings" data-folded="true"><button type="button" id="weather-toggle" aria-expanded="false" aria-label="날씨 설정 열기">날씨</button><button type="button" id="weather-locate" title="대략적인 위치로 Open-Meteo 예보 조회">내 위치로 갱신</button><span>지역 날씨</span>
-<input type="hidden" id="street-weather" value="auto">
-<label for="street-wind">바람</label><select id="street-wind"><option value="auto" selected>자동 바람</option><option value="none">바람 없음</option><option value="breeze">선선한 바람</option><option value="gust">강한 돌풍</option></select><span id="weather-status" role="status">예보 확인 중</span><span id="weather-audio-status" role="status">소리 꺼짐</span></div><script>(() => {
+<div class="street-settings" hidden style="display:none!important"><input type="hidden" id="street-weather" value="auto"><input type="hidden" id="street-wind" value="auto"><span id="weather-status"></span><span id="weather-audio-status"></span></div><script>(() => {
   const root=document.documentElement;
   const gate=document.querySelector('.opening-shutter');
   const weather=document.getElementById('street-weather');
@@ -2132,26 +2130,16 @@ window.addEventListener('shop-hours-change',event=>{
     mix();
   }
   let forecastLocation = null;
-  const settings = weather.closest('.street-settings');
-  const toggle = document.getElementById('weather-toggle');
-  const locate = document.getElementById('weather-locate');
-  toggle.addEventListener('click', () => {
-    const open = settings.dataset.folded === 'true';
-    settings.dataset.folded = String(!open);
-    toggle.setAttribute('aria-expanded',String(open));
-    toggle.setAttribute('aria-label',open?'날씨 설정 닫기':'날씨 설정 열기');
-    toggle.textContent=open?'접기':'날씨';
-  });
   function locateWeather(){
-    if(!navigator.geolocation || locate.disabled)return;
-    locate.disabled=true;
+    if(!navigator.geolocation)return;
+
     navigator.geolocation.getCurrentPosition(position=>{
-      locate.disabled=false;
+
       forecastLocation={lat:position.coords.latitude.toFixed(2),lon:position.coords.longitude.toFixed(2)};
       readWeather();
     },()=>{
-      locate.disabled=false;
-      locate.title='위치 확인 실패 · 기본 지역 남현동 예보 사용';
+
+
       forecastLocation=null;
       readWeather();
     },{enableHighAccuracy:false,timeout:9000,maximumAge:900000});
@@ -2166,7 +2154,7 @@ window.addEventListener('shop-hours-change',event=>{
     if(useLocal)locateWeather();
     else {forecastLocation=null;readWeather();}
   });
-  locate.addEventListener('click',showPurpose);
+
   async function readWeather() {
     const place=forecastLocation?'현재 위치':'남현동';
     const attempt=++request;
