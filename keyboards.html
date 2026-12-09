@@ -1064,7 +1064,7 @@ body,button,input,select,textarea,
 .opening-shutter[data-step="3"] .shop-swing-door{transform:rotateY(86deg)}
 .opening-shutter[data-step="3"] .shop-glass-frame::after{opacity:0}
 html:has(.opening-shutter[data-step]) .street-scene .street-pedestrian{visibility:hidden}
-.opening-shutter .shop-glass-frame .door-shadow{pointer-events:none;left:0;bottom:2%;z-index:0;filter:brightness(0) blur(2px);opacity:.36;animation:shadow-cross 9s -2s linear infinite alternate}
+.opening-shutter .shop-glass-frame .door-shadow{pointer-events:none;left:0;bottom:2%;z-index:0;filter:brightness(0) blur(1.15px);opacity:.46;animation:shadow-cross 9s -2s linear infinite alternate}
 @keyframes shadow-cross{from{transform:translateX(-100%)}to{transform:translateX(83vw)}}
 @media(prefers-reduced-motion:no-preference){
 .opening-shutter[data-step="1"] .shop-door{animation:pull-up-shutter 1.18s ease both}
@@ -2323,7 +2323,7 @@ window.addEventListener('shop-hours-change',event=>{
       source.start(start);source.stop(end);
     }
     if(vehicle)pulse(0,4.6,.22,vehicle==='delivery'?1050:1680);
-    else for(let i=0;i<9;i++)pulse(i*.55,.16,.12*Math.sin(Math.PI*(i+1)/10),780);
+    else for(let i=0;i<9;i++)pulse(i*.55,.16,.15*Math.sin(Math.PI*(i+1)/10),780);
   }
   document.querySelector('.street-scene').addEventListener('animationstart',streetPass);
   document.querySelector('.street-scene').addEventListener('animationiteration',streetPass);
