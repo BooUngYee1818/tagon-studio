@@ -367,6 +367,13 @@ button[aria-pressed=true], .primary, .entry-login .primary {
 #repairPanel[open] > label { margin: 12px 0; }
 #repairPanel textarea { width: 100%; min-height: 0; font: inherit; }
 #repairPanel output { display: block; }
+.shop-nav-link{display:inline-flex;align-items:center;position:relative;padding:.48em .9em;border:2px solid currentColor;border-radius:99px;color:#ff825b;text-decoration:none;font-weight:700}.shop-nav-link::after{content:"";position:absolute;inset:3px;border:1px dashed currentColor;border-radius:inherit;pointer-events:none}
+.shop-nav-link{text-shadow:0 0 5px currentColor;box-shadow:inset 0 0 4px color-mix(in srgb,currentColor 40%,transparent),0 0 8px color-mix(in srgb,currentColor 60%,transparent)}
+@keyframes shop-neon-cycle{
+  0%,100%{color:#ff825b}15%{color:#ffac4e}31%{color:#f4de69}47%{color:#a4da88}62%{color:#78d7d6}78%{color:#a5baff}90%{color:#dea4ed}
+}
+@media(prefers-reduced-motion:no-preference){.shop-nav-link{animation:shop-neon-cycle 7s linear infinite}}
+@media(prefers-reduced-motion:reduce){.shop-nav-link{animation:none;color:#ff825b}}
 </style>
 <dialog class="entry-login" id="loginGate" aria-labelledby="loginGateTitle">
   <div class="brand">타건실 · BOOUNGYEE</div>
@@ -405,7 +412,7 @@ button[aria-pressed=true], .primary, .entry-login .primary {
 <nav aria-label="모드 선택">
 <button data-mode="keys">키보드 검사</button><button data-mode="practice">타자 연습</button><button data-mode="game">타자 게임</button><button data-mode="writer">타자기</button>
 <button data-mode="news">부엉이 속보</button><button data-mode="community">커뮤니티</button>
-<a href="./keyboards.html" class="shop-nav-link" style="display:inline-flex;align-items:center;padding:.48em .9em;border:2px dashed #ff8a69;border-radius:99px;color:#ffac8e;text-decoration:none;font-weight:700">타건샵</a>
+<a href="./keyboards.html" class="shop-nav-link">타건샵</a>
 </nav>
 <div class="controls site-tools">
   <button id="sound" type="button" aria-pressed="false">키보드 소리 꺼짐</button>
