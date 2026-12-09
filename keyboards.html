@@ -1218,6 +1218,9 @@ html:has(.opening-shutter[data-step]) .street-scene .street-pedestrian{visibilit
 .street-pedestrian,.street-pedestrian.second{scale:3;scale:tan(atan2(var(--walker-height),84px))}
 .street-vehicle:not(.cycle):not(.scooter){min-width:calc(var(--walker-height) * 3.3)}
 .street-vehicle{width:clamp(320px,89vw,1340px);z-index:1}
+.street-scene .street-vehicle:is(.taxi,.sedan,.evsedan,.evhatch,.evcross){min-width:0;width:calc(var(--walker-height) * 2.4)}
+.traffic-shadow .street-vehicle:is(.taxi,.sedan,.evsedan,.evhatch,.evcross){min-width:0;width:calc(var(--walker-height) * 2.4)}
+.street-vehicle.scooter{width:calc(var(--walker-height) * 1.18)}
 .street-scene .street-pedestrian{z-index:2}
 .street-scene .street-pedestrian[data-depth="back"]{z-index:0;bottom:3%}
 .street-weather-canvas{z-index:3}
