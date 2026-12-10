@@ -650,6 +650,13 @@ main>header .home-art {display:none}
 <a class="practice-support" href="#coffee-support">☕ 제작자에게 커피 한 잔</a>
 <button id="publishDraft" hidden>이 글 공개 업로드</button>
 <details id="audioSettings"><summary>타자기 소리 설정</summary>
+<div class="controls" role="group" aria-label="녹음 소리 미리 듣기">
+<strong>녹음 소리 미리 듣기</strong>
+<button type="button" data-preview-recording="key">타건</button>
+<button type="button" data-preview-recording="mistake">오타</button>
+<button type="button" data-preview-recording="backspace">지우기</button>
+<button type="button" data-preview-recording="return">엔터</button>
+</div>
 <div class="controls"><label>타건 소리 <select id="typingSoundPreset"><option value="captured">키보드 녹음</option><option value="classic">기계식 기본음</option><option value="recorded">타자기 녹음</option><option value="recorded2">타자기 녹음 2</option></select></label><button id="previewTypingSound" type="button">타건음 미리 듣기</button></div>
 <div class="controls">
 <label>엔터 소리 <select id="enterSound"><option value="videoEnter">영상 엔터음</option><option value="mechanical">기본 타자기 · 종이 이동 + 철컥</option><option value="sample">녹음 타자기</option><option value="recorded2">녹음 타자기 2</option></select></label>
@@ -2680,9 +2687,9 @@ function begin() {
   started = performance.now();
   clockTimer = setInterval(updateStats,120);
 }
-function tone(type, preview=false) {
+function tone(type, preview=false, presetOverride) {
   if (!soundOn && !preview) return;
-  const preset = type === 'return' ? enterSound.value : typingSoundPreset.value;
+  const preset = presetOverride ?? (type === 'return' ? enterSound.value : typingSoundPreset.value);
   const sample = type === 'mistake' ? mistakeRecording : recordingPresets.get(preset)?.[type];
   if (sample) {
     const clip = new Audio(sample);
@@ -2861,6 +2868,12 @@ $('freeTyping').onclick = ()=>{
   populate(); resetTyping(); ui.entry.focus();
 };
 typingSoundPreset.onchange = ()=>save('keystudio-typing-preset',typingSoundPreset.value);
+document.querySelectorAll('[data-preview-recording]').forEach(button=>{
+  button.onclick = ()=>{
+    const type = button.dataset.previewRecording;
+    tone(type, true, type === 'return' ? 'videoEnter' : 'captured');
+  };
+});
 $('previewTypingSound').onclick = ()=>tone('key',true);
 const practiceSubjects = ['창가의 부엉이는','막차를 기다리던 사람은','동네 사진관 주인은','달에서 편지를 받은 아이는','심야 라디오 진행자는'];
 const practiceActions = ['서랍 속에서 작은 지도를 발견했다.','바람이 멎을 때까지 조용히 기다렸다.','어제 적은 문장을 소리 내어 읽었다.','빈 봉투에 아직 하지 못한 말을 적었다.','오래된 카세트에 오늘의 소리를 녹음했다.'];
