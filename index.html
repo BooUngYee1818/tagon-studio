@@ -743,6 +743,7 @@ main>header .home-art {display:none}
 <details id="army-reading" style="margin:1rem 0;max-width:42rem;line-height:1.65">
   <summary style="cursor:pointer">육군 복무신조 · 병영생활 행동강령</summary>
   <h3>육군 복무신조 <small>우리의 결의</small></h3>
+  <button type="button" data-practice-reading="army-creed">복무신조 따라 치기</button>
   <p>우리는 국가와 국민에 충성을 다하는 대한민국 육군이다.</p>
   <ol>
     <li>우리는 자유민주주의를 수호하며 조국통일의 역군이 된다.</li>
@@ -752,6 +753,7 @@ main>header .home-art {display:none}
   </ol>
   <p>공개 자료에 수록된 문구입니다. 2026년 12월 10일 기준, 육군의 최신 개정 여부는 확인되지 않았습니다. <a href="https://wikidocs.net/46532">복무신조 수록 자료</a></p>
   <h3>병영생활 행동강령</h3>
+  <button type="button" data-practice-reading="army-conduct">행동강령 따라 치기</button>
   <p><strong>첫째,</strong> 권한이 부여된 상급자의 명령과 지시에 복종한다.<br>
   <strong>둘째,</strong> 어떠한 경우에도 신체적·언어적 폭력, 따돌림, 가혹행위를 금지한다.<br>
   <strong>셋째,</strong> 모든 형태의 성 관련 법규 위반 행위를 금지한다.</p>
@@ -879,6 +881,12 @@ const practiceQuotes = [
   {id:'studio-window',title:'창문',author:'타건실 · 창작 문장',text:'창문을 여는 데에는 바람의 허락이 필요 없다.'}
 ];
 const bookPassages = [
+  {"id":"army-creed","title":"육군 복무신조 · 우리의 결의","group":"병영 문구","author":"공개 자료 수록본 · 최신 개정 여부 미확인","source":"https://wikidocs.net/46532","text":"우리는 국가와 국민에 충성을 다하는 대한민국 육군이다.\n하나, 우리는 자유민주주의를 수호하며 조국통일의 역군이 된다.\n둘, 우리는 실전과 같은 훈련으로 지상전의 승리자가 된다.\n셋, 우리는 법규를 준수하고 상관의 명령에 절대 복종한다.\n넷, 우리는 명예와 신의를 지키며 전우애로 굳게 단결한다."},
+  {"id":"army-conduct","title":"병영생활 행동강령","group":"병영 문구","author":"나무위키 발췌","source":"https://namu.wiki/w/병영생활%20행동강령","text":"첫째, 권한이 부여된 상급자의 명령과 지시에 복종한다.\n둘째, 어떠한 경우에도 신체적·언어적 폭력, 따돌림, 가혹행위를 금지한다.\n셋째, 모든 형태의 성 관련 법규 위반 행위를 금지한다."},
+  {"id":"joshua-1-9","title":"여호수아 1장 9절","text":"내가 네게 명령하지 않았느냐? 강하고 용감하여라. 두려워하지 말고 낙심하지 마라. 네가 어디로 가든 주 너의 하나님이 너와 함께하신다.","group":"성경 구절","author":"World English Bible · 타건실 한국어 번역","source":"https://ebible.org/engwebp/JOS01.htm"},
+  {"id":"psalm-23-1","title":"시편 23편 1절","text":"주님은 나의 목자시니, 내게 부족한 것이 없으리라.","group":"성경 구절","author":"World English Bible · 타건실 한국어 번역","source":"https://ebible.org/engwebp/PSA023.htm"},
+  {"id":"matthew-5-9","title":"마태복음 5장 9절","text":"평화를 이루는 사람들은 복이 있다. 그들은 하나님의 자녀라 불릴 것이다.","group":"성경 구절","author":"World English Bible · 타건실 한국어 번역","source":"https://ebible.org/engwebp/MAT05.htm"},
+  {"id":"corinthians-13-13","title":"고린도전서 13장 13절","text":"이제 믿음과 소망과 사랑, 이 셋은 남는다. 그 가운데 가장 큰 것은 사랑이다.","group":"성경 구절","author":"World English Bible · 타건실 한국어 번역","source":"https://ebible.org/engwebp/1CO13.htm"},
   {
     id: "book-camellia", title: "동백꽃", group: "청소년 권장도서",
     author: "김유정", source: "https://ko.wikisource.org/wiki/동백꽃",
@@ -951,7 +959,7 @@ const bookPassages = [
     ]
   },
 ];
-const extendedBooks = bookPassages.map(book=>({
+const extendedBooks = bookPassages.filter(book=>book.excerpts).map(book=>({
   ...book, id: book.id+'-long', bookId: book.id, text: book.excerpts.join('\n')
 }));
 passages.push(...practiceQuotes,...bookPassages,...extendedBooks);
@@ -1862,8 +1870,8 @@ function passage() { return chosen === 'free' ? null : passages.find(item=>item.
 function populate() {
   if (!(mode === 'writer' && chosen === 'free') && !passages.some(item=>item.id===chosen)) chosen = drawQuote();
   const book = passage();
-  bookSelect.value = book?.excerpts ? (book.bookId || book.id) : '';
-  $('bookLengthLabel').hidden = !bookSelect.value;
+  bookSelect.value = book?.group ? (book.bookId || book.id) : '';
+  $('bookLengthLabel').hidden = !book?.excerpts;
   bookLength.value = bookSelect.value && !book.bookId ? 'short' : 'long';
   $('freeTyping').hidden = mode !== 'writer';
   $('freeTyping').textContent = chosen === 'free' ? '명언 따라 치기' : '자유 타건';
@@ -2830,9 +2838,18 @@ window.addEventListener('keyup',event=>{
   }
   renderKeyboard();
 });
+document.querySelectorAll('[data-practice-reading]').forEach(button=>{
+  button.addEventListener('click',()=>{
+    setMode('practice');
+    bookSelect.value=button.dataset.practiceReading;
+    bookSelect.dispatchEvent(new Event('change'));
+    ui.entry.scrollIntoView({block:'center'});
+  });
+});
 bookSelect.onchange = bookLength.onchange = ()=>{
   persistDraft();
-  chosen = bookSelect.value+(bookLength.value === 'long' ? '-long' : '');
+  const selectedBook=bookPassages.find(book=>book.id===bookSelect.value);
+  chosen = selectedBook.id+(selectedBook.excerpts && bookLength.value === 'long' ? '-long' : '');
   populate();
   resetTyping(true);
   ui.entry.focus();
