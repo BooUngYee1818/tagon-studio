@@ -1805,7 +1805,7 @@ startEnterPointer();
     gate.setAttribute('aria-label','타건실 정문');
     setTimeout(function openNext(){
       if (step<3){if(!started)arrive();setTimeout(openNext,350);}
-    },7200);
+    },30000);
   }
   gate.addEventListener('click',event=>{
     if(event.target.closest('button,a'))return;

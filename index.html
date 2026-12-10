@@ -4283,7 +4283,7 @@ for (const link of document.querySelectorAll('a.board-paper, a.board-badge')) {
   skip.style.cssText='position:absolute;right:16px;bottom:16px;padding:10px 18px;background:#fff4dc;color:#253126;z-index:1';
   function entered(){clearTimeout(timeout);window.removeEventListener('message',onMessage);gate.close();gate.remove();}
   function onMessage(e){if(e.source===frame.contentWindow && e.origin===location.origin && e.data==='tagon-home-entered')entered();}
-  const timeout=setTimeout(entered,17000);
+  const timeout=setTimeout(entered,45000);
   skip.onclick=entered;gate.addEventListener('cancel',entered);window.addEventListener('message',onMessage);
   frame.src='./news.html?entry=home';gate.append(frame,skip);document.body.append(gate);gate.showModal();
 })();
