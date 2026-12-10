@@ -2354,11 +2354,13 @@ window.addEventListener('shop-hours-change',event=>{
   const decodedSamples=new Map();
   const vehicleElement=document.querySelector('.street-scene .street-vehicle');
   let passNumber=0, requestedPass=-1, activePass;
-  function syncVehiclePass(){
-    const type=vehicleSample(lastKind);
+  function syncVehiclePass(indoorType){
+    const indoors=gate.hidden;
+    const type=indoors?indoorType:vehicleSample(lastKind);
+    if(typeof type!=='string')return;
     if(!type || !enabled || context?.state!=='running' || document.hidden || requestedPass===passNumber)return;
     const drive=vehicleElement.getAnimations().find(animation=>animation.animationName==='shop-drive');
-    if(!drive)return;
+    if(!indoors&&!drive)return;
     const number=passNumber;
     requestedPass=number;
     if(!decodedSamples.has(type)){
@@ -2366,8 +2368,9 @@ window.addEventListener('shop-hours-change',event=>{
       decodedSamples.set(type,context.decodeAudioData(bytes.buffer));
     }
     decodedSamples.get(type).then(buffer=>{
-      if(number!==passNumber || drive.playState!=='running' || document.hidden || gate.hidden)return;
-      const timing=drive.effect.getComputedTiming();
+      if(number!==passNumber || document.hidden || gate.hidden!==indoors || context.state!=='running')return;
+      if(!indoors && drive.playState!=='running')return;
+      const timing=indoors?{duration:13000,progress:0}:drive.effect.getComputedTiming();
       const progress=timing.progress;
       // The car reaches the far edge at the 37% keyframe.
       if(progress==null || progress>=.37)return;
@@ -2418,6 +2421,23 @@ window.addEventListener('shop-hours-change',event=>{
   }
   startStreetAudio();
   context?.addEventListener('statechange',syncVehiclePass);
+  let indoorTrafficTimer;
+  function scheduleIndoorTraffic(){
+    clearTimeout(indoorTrafficTimer);
+    if(!gate.hidden || document.hidden || context?.state!=='running')return;
+    function pass(){
+      if(!gate.hidden || document.hidden || context.state!=='running')return;
+      endVehiclePass();
+      const types=Object.keys(vehicleSamples);
+      syncVehiclePass(types[Math.floor(Math.random()*types.length)]);
+      indoorTrafficTimer=setTimeout(pass,13000);
+    }
+    indoorTrafficTimer=setTimeout(pass,1200);
+  }
+  new MutationObserver(scheduleIndoorTraffic).observe(gate,{attributes:true,attributeFilter:['hidden']});
+  document.addEventListener('visibilitychange',scheduleIndoorTraffic);
+  context?.addEventListener('statechange',scheduleIndoorTraffic);
+  scheduleIndoorTraffic();
   const pedestrians=[...document.querySelectorAll('.street-scene .street-pedestrian')];
   const lastContact=new WeakMap();
   function followFootsteps(){
