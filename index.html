@@ -762,6 +762,9 @@ main>header .home-art {display:none}
   <p id="musicTypingStatus" role="status">글과 곡을 고르고 시작해봐.</p>
 </section>
 <footer class="creator-footer">
+  <p id="home-weather" style="flex-basis:100%;margin:0;font-size:.875rem"></p>
+  <script src="./owl-weather.js"></script>
+  <script>owlWeather.subscribe(({label})=>{document.getElementById("home-weather").textContent=label;});</script>
   <time class="flip-clock flip-clock-video" aria-live="off" aria-label="현재 날짜와 시간">
     <span class="flip-clock-group flip-clock-date" aria-hidden="true"><span class="flip-clock-tile" data-part="month"></span><span class="flip-clock-separator">.</span><span class="flip-clock-tile" data-part="day"></span></span>
     <span class="flip-clock-group flip-clock-time" aria-hidden="true"><span class="flip-clock-tile" data-part="hours"></span><span class="flip-clock-separator">:</span><span class="flip-clock-tile" data-part="minutes"></span><span class="flip-clock-separator">:</span><span class="flip-clock-tile" data-part="seconds"></span><span class="flip-clock-separator">.</span><span class="flip-clock-tile" data-part="tenths"></span></span>
