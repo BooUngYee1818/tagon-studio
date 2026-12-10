@@ -2372,12 +2372,26 @@ window.addEventListener('shop-hours-change',event=>{
       source.buffer=buffer;
       source.playbackRate.value=buffer.duration/(timing.duration*.37/1000);
       const gain=context.createGain();
-      gain.gain.value=.58;
+      const now=context.currentTime;
+      const crossing=timing.duration*.37/1000;
+      const fraction=progress/.37;
+      const end=now+crossing*(1-fraction);
+      const envelope=[{at:0,level:0},{at:.30,level:.58},{at:.58,level:.58},{at:1,level:0}];
+      gain.gain.setValueAtTime(0,now);
+      const join=Math.min(1,fraction+.012);
+      const upper=envelope.findIndex(point=>point.at>=join);
+      const left=envelope[Math.max(0,upper-1)],right=envelope[upper];
+      const level=left.level+(right.level-left.level)*(join-left.at)/(right.at-left.at);
+      gain.gain.linearRampToValueAtTime(level,now+(join-fraction)*crossing);
+      for(const point of envelope){
+        if(point.at>join)gain.gain.linearRampToValueAtTime(point.level,now+(point.at-fraction)*crossing);
+      }
       source.connect(gain).connect(streetFilter);
       source.onended=()=>{source.disconnect();gain.disconnect();if(activePass===source)activePass=null;};
       activePass=source;
-      source.start(0,buffer.duration*progress/.37);
-    }).catch(()=>{decodedSamples.delete(type);if(number===passNumber)passingSound(type==='electric'?'electric':'car');});
+      source.start(now,buffer.duration*fraction);
+      source.stop(end);
+    }).catch(()=>{decodedSamples.delete(type);});
   }
   function endVehiclePass(){
     passNumber++;
@@ -2405,7 +2419,6 @@ window.addEventListener('shop-hours-change',event=>{
   let indoorPass=0;
   setInterval(()=>{
     if(!gate.hidden)return;
-    passingSound('car');
     if(++indoorPass%2===0)passingSound();
   },13000);
 
