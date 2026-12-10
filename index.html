@@ -403,7 +403,7 @@ html.newspaper body>main,html.newspaper main{max-width:1200px;margin:auto;paddin
 .press-sections{background:#293e30;border-top:4px solid #ef7d29;padding:5px 12px;gap:4px}.press-sections button{border:0;background:transparent;color:white;font-weight:700}.press-sections button:hover{background:#405940}.press-sections time{margin-left:auto;color:#f2e4cc;font-size:.82rem}
 .newspaper .press-lead{background:#f4ebdd;border-radius:0;border:0;border-bottom:1px solid #b4b19f}.press-columns{display:grid;grid-template-columns:minmax(0,2fr) minmax(200px,1fr);gap:24px}.press-columns:not(:has(aside:not([hidden]))){grid-template-columns:1fr}.press-columns h3{margin-top:0}.press-columns aside,.press-columns #pressArchive{border-top:3px solid #374936;padding-top:14px}.press-columns aside .news-sheet{padding:0;background:transparent}.press-columns aside .news-sheet h3{font-size:22px}
 @media(max-width:700px){.press-columns{grid-template-columns:1fr}.press-head img{width:52px}.press-sections time{width:100%;margin:0 12px}}
-</style>
+.news-nav-link{display:inline-flex;align-items:center;padding:.5em .95em;background:#f6ebd2;color:#26382b;border:1px solid #455441;border-left:5px solid #ea872f;border-radius:3px;text-decoration:none;font-weight:800}.news-nav-link:hover{background:#ffddb0}</style>
 <dialog class="entry-login" id="loginGate" aria-labelledby="loginGateTitle">
   <div class="brand">타건실 · BOOUNGYEE</div>
   <h2 id="loginGateTitle">타건실에 로그인</h2>
@@ -474,7 +474,7 @@ main>header .home-art {display:none}
 <header><div class="studio-heading-row"><div class="board-masthead"><a class="board-badge" href="./unit-emblem.webp"><img class="board-emblem" src="./unit-emblem.webp" alt="제 99포병사단 부대마크"><span class="art-disclosure">가상 디자인 · 비공식</span></a><h1 class="studio-wordmark"><span class="studio-enter" aria-hidden="true">ENTER <small>엔터</small></span><canvas id="shopLogo" width="167" height="94" role="img" aria-label="타건샵 · BooUngYee">타건샵 · BooUngYee</canvas><img id="animatedWordmark" alt="타건실 · BooUngYee" width="360" height="170" hidden></h1></div><button id="editProfile" type="button" aria-haspopup="dialog" aria-label="닉네임 편집" title="닉네임 편집">☺</button></div><p class="intro">키를 점검하고, 문장을 치고, 타건음을 들어봐.</p><p class="board-note">군부대 생활관 게시판의 분위기를 담고 싶어 만든 포스터와 부대마크예요. 모집 조건과 일정은 이 사이트를 위해 지어낸 설정이며, 군 공식 공고와 무관합니다.</p><div class="home-art"><div><a class="board-paper" href="./event-notice-original.jpg"><img src="./event-notice-original.jpg" alt="부엉이덕후상사 공지문 크게 보기"></a><a class="board-paper" href="./recruit-poster.webp"><img src="./recruit-poster.webp" alt="육군 간부 모집 포스터 크게 보기"><span class="art-disclosure">가상 디자인 · 비공식</span></a></div><div><a class="board-paper" href="./recruit-sticker.webp"><img src="./recruit-sticker.webp" alt="가상 모집 조건 스티커 크게 보기"><span class="art-disclosure">가상 디자인 · 비공식</span></a><a class="board-paper" href="./battalion-name-tape-order.png"><img src="./battalion-name-tape-order.png" alt="999대대 피복 명찰 견본 게시 지시 크게 보기"><span class="art-disclosure">가상 문서 · 비공식</span></a></div></div></header>
 <nav aria-label="모드 선택">
 <button data-mode="keys">키보드 검사</button><button data-mode="practice">타자 연습</button><button data-mode="game">타자 게임</button><button data-mode="writer">타자기</button>
-<a class="shop-nav-link" href="./news.html">부엉이 뉴스</a><button data-mode="community">커뮤니티</button>
+<a class="news-nav-link" href="./news.html">부엉이 뉴스</a><button data-mode="community">커뮤니티</button>
 <a href="./keyboards.html" class="shop-nav-link">타건샵</a>
 </nav>
 <div class="controls site-tools">
@@ -1926,7 +1926,7 @@ function setMode(next) {
   document.documentElement.classList.toggle('newspaper',next === 'news');
   if (next === 'news') {
     document.title = '부엉이덕후신문 · 부엉이 뉴스';
-    if (location.protocol !== 'file:') history.replaceState(null,'','./news.html');
+    if (location.protocol !== 'file:') history.replaceState(null,'','./?site=news');
   } else if (leavingPaper) {
     document.title = '타건실 — 키보드 검사와 타자 연습';
     if (location.protocol !== 'file:') history.replaceState(null,'','./#mode='+next);

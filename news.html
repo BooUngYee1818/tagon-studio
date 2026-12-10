@@ -1,1 +1,41 @@
-<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>부엉이덕후신문 · 부엉이 뉴스</title><meta http-equiv="refresh" content="0; url=./?site=news"><a href="./?site=news">부엉이덕후신문 열기</a></html>
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>편집국 입구 | 부엉이덕후신문</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#18251f;color:#fff7df;font:16px/1.5 system-ui,sans-serif}
+main{max-width:920px;margin:auto;min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding:24px clamp(14px,4vw,40px)}
+.return{color:#eadac1;margin-bottom:12px;align-self:flex-start}
+header{border-top:5px solid #ec872f;border-bottom:5px solid #101a15;padding:18px;background:#293d30;text-align:center}
+header small{color:#e6bd8f}h1{font:900 clamp(32px,7vw,68px)/1.12 Georgia,'Malgun Gothic',serif;letter-spacing:-.075em;margin:5px 0}
+.doorway{position:relative;isolation:isolate;overflow:hidden;min-height:clamp(280px,48vh,470px);border-inline:8px ridge #56625a;background:#f5eddf;color:#273328;display:grid;place-items:center}
+.inside{font:900 clamp(30px,6vw,58px) Georgia,serif}
+.shutter{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;background:repeating-linear-gradient(to bottom,#77857a 0,#67776a 4px,#5b695e 16px,#49574b 20px,#303d33 22px,#829084 24px);border-bottom:10px ridge #4b594e;box-shadow:0 10px 18px #18241d66}
+.plate{padding:15px clamp(16px,4vw,42px);text-align:center;background:#fbf1d9;border:3px double #343f32;outline:2px solid #c7baa0;box-shadow:3px 5px 0 #303d3480;transform:rotate(-1deg)}
+.plate img{width:clamp(80px,16vw,128px);display:block;margin:0 auto 6px}.plate strong{font-size:clamp(24px,5vw,40px);letter-spacing:.14em}
+.enter{align-self:center;margin:20px 0 0;background:#ff963e;color:#282419;padding:12px 30px;border-radius:5px;font-weight:800;text-decoration:none}.enter:focus-visible,.return:focus-visible{outline:3px solid white;outline-offset:4px}
+.opening .shutter{transform:translateY(-105%);transition:transform 850ms cubic-bezier(.5,.05,.68,.95)}
+@media(prefers-reduced-motion:reduce){.opening .shutter{transition:none}}
+</style>
+<style>@font-face{font-family:'HU Blackout';src:url('./hu-blackout-regular.ttf') format('truetype');font-weight:400;font-display:swap} body,header h1,.inside,.plate strong,.enter{font-family:'HU Blackout','Malgun Gothic',sans-serif} </style></head><body><main>
+<a class="return" href="./">← 타건실</a>
+<header><small>부엉이덕후상사 · 가상 부대 신문</small><h1>부엉이덕후신문</h1></header>
+<div class="doorway" aria-hidden="true"><span class="inside">부엉이덕후신문</span><div class="shutter"><div class="plate"><img src="./unit-emblem.webp" alt=""><strong>편집국</strong></div></div></div>
+<a class="enter" href="./?site=news">셔터 열고 입장 →</a>
+</main><script>
+const enter=document.querySelector('.enter');
+let openingTimer;
+enter.addEventListener('click',event=>{
+  if (event.button!==0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  event.preventDefault();
+  if (openingTimer) return;
+  document.body.classList.add('opening');
+  openingTimer=setTimeout(()=>location.assign(enter.href),870);
+});
+window.addEventListener('pageshow',()=>{
+  clearTimeout(openingTimer);
+  openingTimer=undefined;
+  document.body.classList.remove('opening');
+});
+</script></body></html>
