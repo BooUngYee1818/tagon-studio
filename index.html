@@ -3629,7 +3629,7 @@ const firebaseConfig = {
 const loginGate = $('loginGate');
 const entryGoogleLogin = $('entryGoogleLogin');
 const entryLoginStatus = $('entryLoginStatus');
-let introShown = initialMode === 'news';
+let introShown = initialMode === 'news' || (!location.search && !location.hash);
 function continueToStudio() {
   if (loginGate.open) loginGate.close();
   if (!introShown) {
@@ -3694,7 +3694,7 @@ async function connectCommunity() {
   const status = $('communityStatus');
   const publish = $('publishPost');
   const logout = $('googleSignOut');
-  if (initialMode !== 'news') showLoginGate();
+  if (!introShown) showLoginGate();
   if (!firebaseConfig || !['http:','https:'].includes(location.protocol)) {
     entryLoginStatus.textContent = '이 미리보기에서는 나중에 로그인을 눌러 입장해 줘. Google 로그인은 공개 사이트에서 할 수 있어.';
     status.textContent = '공개 업로드는 Firebase가 연결된 웹 주소에서 사용할 수 있어.';
